@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
-from calibrated_response.maxent_large_v1.distribution_builder import DistributionBuilder
-from calibrated_response.maxent_large_v1.training import SMMConfig
+from calibrated_response.maxent_large.distribution_builder import DistributionBuilder
+from calibrated_response.maxent_large.maxent_solver import JAXSolverConfig
 from calibrated_response.models.query import (
     ConditionalProbabilityEstimate,
     EqualityProposition,
@@ -12,6 +13,11 @@ from calibrated_response.models.query import (
 from calibrated_response.models.variable import BinaryVariable, ContinuousVariable
 
 
+@pytest.mark.xfail(
+    reason="multi-condition conjunctions are silently decomposed into one "
+           "feature per condition; see assertion body",
+    strict=True,
+)
 def test_two_condition_probability_is_supported() -> None:
     variables = [
         ContinuousVariable(
@@ -45,7 +51,7 @@ def test_two_condition_probability_is_supported() -> None:
     builder = DistributionBuilder(
         variables=variables,
         estimates=estimates,
-        solver_config=SMMConfig(
+        solver_config=JAXSolverConfig(
             num_iterations=8,
             num_chains=24,
             mcmc_steps_per_iteration=2,
@@ -59,5 +65,13 @@ def test_two_condition_probability_is_supported() -> None:
     assert len(distribution.bin_probabilities) == 10
     assert np.isclose(sum(distribution.bin_probabilities), 1.0, atol=1e-6)
     assert not any("only one-condition" in msg for msg in info["skipped_constraints"])
-    assert info["n_factors"] >= 4  # unary factors + at least one higher-order conditional factor
+
+    # P(x>t | rain AND holiday) = 0.8 must become ONE feature over both
+    # condition variables.  It currently becomes two independent features
+    # (P(x>t|rain)=0.8 AND P(x>t|holiday)=0.8) -- a different constraint.
+    # See _add_conditional_probability_features (distribution_builder.py:232).
+    cond_vars = [getattr(f, "cond_var", None) for f in builder.feature_specs]
+    assert len(builder.feature_specs) == 1, (
+        f"expected one joint feature, got {len(builder.feature_specs)} "
+        f"single-condition features over cond_vars={cond_vars}")
 

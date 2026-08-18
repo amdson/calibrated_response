@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from calibrated_response.maxent_large_v1.distribution_builder import DistributionBuilder
-from calibrated_response.maxent_large_v1.training import SMMConfig
+from calibrated_response.maxent_large.distribution_builder import DistributionBuilder
+from calibrated_response.maxent_large.maxent_solver import JAXSolverConfig
 from calibrated_response.models.query import (
     ConditionalExpectationEstimate,
     ConditionalProbabilityEstimate,
@@ -65,7 +65,7 @@ def test_maxent_large_distribution_builder_smoke() -> None:
     builder = DistributionBuilder(
         variables=variables,
         estimates=estimates,
-        solver_config=SMMConfig(num_iterations=15, num_chains=32, mcmc_steps_per_iteration=2, max_bins=12, seed=7),
+        solver_config=JAXSolverConfig(num_iterations=15, num_chains=32, mcmc_steps_per_iteration=2, max_bins=12, seed=7),
     )
 
     distribution, info = builder.build(target_variable="x")

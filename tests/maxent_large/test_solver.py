@@ -11,11 +11,14 @@ from calibrated_response.maxent_large.features import (
     SoftThresholdFeature,
 )
 from calibrated_response.maxent_large.maxent_solver import JAXSolverConfig, MaxEntSolver
-from calibrated_response.models.variable import ContinuousVariable
+from calibrated_response.maxent_large.variable_spec import UniformPriorSpec, VariableSpec
 
 
-def _cont(name: str = "x") -> ContinuousVariable:
-    return ContinuousVariable(name=name, description=name, lower_bound=0.0, upper_bound=1.0)
+def _cont(name: str = "x") -> VariableSpec:
+    """Solver-level variable spec (the solver takes VariableSpec, not the
+    user-facing ContinuousVariable -- the builder does that conversion)."""
+    return VariableSpec(name=name, description=name, type="continuous",
+                        prior=UniformPriorSpec())
 
 class TestMaxEntSolverBuildSolve:
     """Basic build/solve round-trip."""

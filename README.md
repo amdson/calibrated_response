@@ -13,9 +13,18 @@ Given a forecasting question, this system:
 
 ## Installation
 
+Requires Python >= 3.10. Using [uv](https://docs.astral.sh/uv/):
+
 ```bash
-pip install -e .
+uv venv --python 3.12
+uv pip install -e ".[dev,eval]"
 ```
+
+`uv run <cmd>` then runs inside the venv without activating it.
+
+On Apple Silicon, JAX uses the CPU backend — this is the supported setup.
+Don't install `jax-metal`; the Metal backend doesn't cover the ops the
+solvers need.
 
 ## Configuration
 
@@ -23,7 +32,7 @@ Copy `.env.example` to `.env` and add your API keys:
 
 ```bash
 cp .env.example .env
-# Edit .env with your GEMINI_API_KEY
+# Edit .env with your GEMINI_API_KEY (or OPENROUTER_API_KEY)
 ```
 
 ## Usage
@@ -58,11 +67,11 @@ calibrated_response/
 ## Development
 
 ```bash
-# Run tests
-pytest
+# Run tests (see TESTING_NOTES.md for known pre-existing failures)
+uv run pytest
 
 # Run evaluation
-python -m calibrated_response.evaluation.runner
+uv run python -m calibrated_response.evaluation.runner
 ```
 
 ## License
