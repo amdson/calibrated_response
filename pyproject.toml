@@ -60,3 +60,6 @@ select = ["E", "F", "I", "W"]
 notebook = [
     "ipykernel>=7.3.0",
 ]
+
+[tool.pytest.ini_options]
+markers = ["slow: longer-running fits (deselect with -m 'not slow')"]

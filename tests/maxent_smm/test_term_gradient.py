@@ -183,3 +183,80 @@ def test_unsplittable_kind_is_refused():
                          raw=lambda x: jnp.float32(0.0))
     with pytest.raises(ValueError, match="no \\(h, phi\\) form"):
         build_term_grad(_energy, [bad])
+
+
+# ---------------------------------------------------------------------------
+# 4. the entropy gradient
+# ---------------------------------------------------------------------------
+"""H = E_p[E_theta] + log Z is not computable (log Z), but its gradient is:
+
+    grad_theta H = -Cov( E_theta(x), grad_theta E_theta(x) )
+
+That matters because "an EBM is maxent by construction" holds only for an
+energy linear in theta over fixed features -- a minimal exponential family,
+where one theta realises a given moment vector. A neural energy has many, and
+a one-sided constraint is flat over a region of theta; in both cases phi stops
+selecting a distribution and an explicit entropy term is required. So the
+identity is checked for a NONLINEAR-in-theta energy too, not just the
+exponential family.
+"""
+
+
+def _entropy_quadrature(energy_np, theta):
+    """H = E_p[E] + log Z on a fine grid, in float64."""
+    e = energy_np(theta, _G)
+    mn = e.min()
+    s = np.exp(-(e - mn))
+    dx = _G[1] - _G[0]
+    return float((s / s.sum()) @ e) + float(-mn + np.log(s.sum() * dx))
+
+
+def _sample_from(energy_np, theta, n, seed):
+    e = energy_np(theta, _G)
+    s = np.exp(-(e - e.min()))
+    c = np.cumsum(s); c /= c[-1]
+    u = np.random.default_rng(seed).random(n)
+    return jnp.asarray(_G[np.searchsorted(c, u)][:, None], jnp.float32)
+
+
+@pytest.mark.parametrize("label,energy_jax,energy_np,theta0", [
+    (
+        "linear in theta (exponential family)",
+        lambda th, x: jnp.dot(th, jnp.stack([x[0], x[0] ** 2])),
+        lambda th, g: th[0] * g + th[1] * g ** 2,
+        np.array([1.30, -2.10]),
+    ),
+    (
+        "nonlinear in theta (neural-energy-like)",
+        lambda th, x: jnp.tanh(th[0] * x[0] + th[1]) * th[2] + th[3] * x[0] ** 2,
+        lambda th, g: np.tanh(th[0] * g + th[1]) * th[2] + th[3] * g ** 2,
+        np.array([1.70, -0.40, 2.20, -1.10]),
+    ),
+])
+def test_entropy_gradient_matches_quadrature(label, energy_jax, energy_np, theta0):
+    from calibrated_response.maxent_smm.term_gradient import build_entropy_grad
+
+    exact = _fd_grad(lambda th: _entropy_quadrature(energy_np, th), theta0, h=1e-4)
+    states = _sample_from(energy_np, theta0, 400_000, seed=5)
+    got = np.asarray(
+        build_entropy_grad(energy_jax)(jnp.asarray(theta0, jnp.float32), states),
+        np.float64)
+
+    assert np.sign(got).tolist() == np.sign(exact).tolist(), \
+        f"{label}: sign mismatch, {got} vs {exact}"
+    err = np.linalg.norm(got - exact) / np.linalg.norm(exact)
+    assert err < 0.05, f"{label}: relative error {err:.4f}, {got} vs {exact}"
+
+
+def test_entropy_gradient_ascends_entropy():
+    """A step along +grad H must increase the quadrature entropy -- the sign
+    convention ``loss = phi - entropy_reg * H`` depends on it."""
+    from calibrated_response.maxent_smm.term_gradient import build_entropy_grad
+
+    energy_np = lambda th, g: th[0] * g + th[1] * g ** 2
+    states = _sample_from(energy_np, THETA, 200_000, seed=9)
+    g = np.asarray(build_entropy_grad(_energy)(jnp.asarray(THETA, jnp.float32), states),
+                   np.float64)
+    before = _entropy_quadrature(energy_np, THETA)
+    after = _entropy_quadrature(energy_np, THETA + 0.02 * g / np.linalg.norm(g))
+    assert after > before, f"entropy fell along +grad H ({before:.6g} -> {after:.6g})"

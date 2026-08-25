@@ -54,6 +54,46 @@ from calibrated_response.maxent_sampler.sample_losses import (
 )
 
 
+def evaluate_report_rows(report_rows, x, creds=None):
+    """Per-estimate fit check on a sample matrix -- backend-agnostic.
+
+    ``report_rows`` is the builder's ``_report_rows`` (built during constraint
+    compilation, independent of how the joint was subsequently fitted), and
+    ``x`` is any ``(N, D)`` matrix of draws in ORIGINAL variable units.  The
+    flow's :meth:`DistributionBuilder.constraint_report` and the energy
+    backend's ``term_solver.constraint_report`` both delegate here, so a
+    report means the same thing whichever solver produced the samples.
+
+    ``error`` is the raw signed ``fitted - target``.  ``error_rel`` is the
+    span-normalised **violation**: a satisfied one-sided bound reports 0.0, so
+    sorting by ``|error_rel|`` surfaces genuine misfits rather than
+    large-slack satisfied bounds.
+    """
+    rows = []
+    for eid, desc, target, ev, hard_cond, gate, scale, direction in report_rows:
+        fitted = ev(x)
+        signed = fitted - target
+        if direction == "le":
+            violation = max(0.0, signed)
+        elif direction == "ge":
+            violation = min(0.0, signed)
+        else:
+            violation = signed
+        rows.append({
+            "id": eid,
+            "estimate": desc,
+            "relation": direction,
+            "target": target,
+            "fitted": fitted,
+            "error": signed,
+            "error_rel": violation / scale,
+            "p_cond": (float(np.mean(hard_cond(x))) if hard_cond is not None else None),
+            "credence": (float(creds[gate])
+                         if creds is not None and gate is not None else None),
+        })
+    return rows
+
+
 class DistributionBuilder:
     """Build probability distributions from variables and estimates using the
     flow-sampler soft-constrained MaxEnt solver.
@@ -797,34 +837,7 @@ class DistributionBuilder:
         self._require_fit()
         x = self.sample(n_samples, seed=seed)
         creds = self.model.credences(self.params) if self.robust else None
-        rows = []
-        for eid, desc, target, ev, hard_cond, gate, scale, direction \
-                in self._report_rows:
-            fitted = ev(x)
-            signed = fitted - target
-            if direction == "le":
-                violation = max(0.0, signed)
-            elif direction == "ge":
-                violation = min(0.0, signed)
-            else:
-                violation = signed
-            rows.append({
-                "id": eid,
-                "estimate": desc,
-                "relation": direction,
-                "target": target,
-                "fitted": fitted,
-                "error": signed,
-                # violation in span-normalised units — comparable across
-                # probabilities (scale 1) and raw-unit expectations
-                "error_rel": violation / scale,
-                "p_cond": (float(np.mean(hard_cond(x)))
-                           if hard_cond is not None else None),
-                "credence": (float(creds[gate])
-                             if creds is not None and gate is not None
-                             else None),
-            })
-        return rows
+        return evaluate_report_rows(self._report_rows, x, creds)
 
     # ======================================================================
     # one-call interface (parity with maxent_smm.DistributionBuilder)

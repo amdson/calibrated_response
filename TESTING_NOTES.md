@@ -41,7 +41,7 @@ uv run pytest -q tests/maxent_large/test_conditional_expectation.py
 
 ## Suite status
 
-`uv run pytest -q` runs clean: **174 passed, 1 skipped, 5 xfailed** (~53 s).
+`uv run pytest -q` runs clean: **201 passed, 1 skipped, 5 xfailed** (~78 s).
 No ignores or deselects are needed.
 
 ### Targeted maxent_smm tests
@@ -68,7 +68,42 @@ uv run pytest -q tests/maxent_smm
   for nonlinear penalties (`logit_expect`, `expect_ineq`, `prob_nll`,
   `expect_nll`) against quadrature finite differences.
 
+- `test_term_solver.py` — phase 2: `maxent_smm/term_solver.py::fit_terms`,
+  which routes the *flow* builder's constraints (so the DSL, `sample_losses`
+  dispatch and `_add` belief calibration all apply) into an energy fit driven
+  by the generalised estimator. Covers analytic-maxent recovery including the
+  exponential-family parameter, correlations and equations (both dropped by
+  the old builder), original-unit domains, and the refusals.
+
+- `test_phase3.py` — the shared `constraint_report`, multi-condition
+  conjunctions, and the conditional effective-sample-size diagnostic.
+
 Shared adapters and the analytic references live in `tests/maxent_smm/_harness.py`.
+
+### Conditional constraints need chains, not steps
+
+A conditional `phi` is a ratio, so its `dphi/dm` carries a finite-sample bias
+scaling like `1 / (n_chains * P(cond))`. It is **silent** — the fit looks
+converged and the constraint looks satisfied while the joint is wrong — and it
+does **not** average out: more steps make it worse. Measured on
+`P(x>0.5 | rain AND hol) = 0.9`, against a flow-backend reference of
+`P(cond) = 0.207`:
+
+| n_chains | 256 | 1024 | 4096 | 16384 |
+|---|---|---|---|---|
+| fitted `P(cond)` | 0.014 | 0.103 | 0.175 | 0.184 |
+
+`fit_terms` reports `info["conditional_n_eff"]` (`n_chains * P(cond)`) for
+exactly this reason; treat anything under a few hundred as untrustworthy
+rather than as a misfit. The default `n_chains` is 1024.
+
+A moment EMA was tried as variance reduction here and **is unsound**: `g` and
+the covariance must refer to the same distribution, and a stale `m` breaks the
+identity rather than just adding lag. Measured on a correlation fit it
+inverted the early gradient (penalty rising 6.7 → 9.1, `|grad|` growing
+0.23 → 4.96, `theta` diverging) on 2 of 3 seeds, while `ema=0` converged by
+step 50. `test_phase3.py::test_moment_ema_knob_is_gone` guards against
+reintroduction.
 
 ### Constraint-grammar equivalence
 
