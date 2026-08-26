@@ -139,6 +139,26 @@ class CenteredConditionalMomentFeature:
     sharpness: float = default_sharpness
 
 
+@dataclass(frozen=True)
+class SoftClauseFeature:
+    """Smooth surrogate for the indicator that a CNF clause is *violated*.
+
+    ``literals`` is a tuple of ``(var_idx, positive)`` pairs. A literal is
+    "false" when ``x[var_idx] < 0.5`` (positive) or ``x[var_idx] > 0.5``
+    (negated); the clause is violated iff every literal is false, so the
+    feature is the product of the per-literal soft "false" indicators::
+
+        f(x) = prod_j  sigmoid(sharpness * (0.5 - x_j))      (positive literal)
+               prod_j  sigmoid(sharpness * (x_j - 0.5))      (negated literal)
+
+    Constraining ``E[f] = 0`` asks the model to put no mass on assignments
+    that falsify the clause -- a soft SAT constraint.  Generalises the
+    two-variable ``ConditionalSoftThresholdFeature`` to any clause width.
+    """
+    literals: tuple[tuple[int, bool], ...]
+    sharpness: float = default_sharpness
+
+
 # Union of all feature types
 FeatureSpec = Union[
     MomentFeature,
@@ -149,6 +169,7 @@ FeatureSpec = Union[
     WeightedMomentConditionFeature,
     CenteredConditionalFeature,
     CenteredConditionalMomentFeature,
+    SoftClauseFeature,
 ]
 
 
@@ -230,6 +251,15 @@ def compile_feature(spec: FeatureSpec) -> Callable[[jnp.ndarray], jnp.ndarray]:
         def _centered_moment(x: jnp.ndarray) -> jnp.ndarray:
             return _soft_threshold(x[cv], ct, cd, s) * (x[tv] - mu)
         return _centered_moment
+
+    if isinstance(spec, SoftClauseFeature):
+        lits, s = spec.literals, spec.sharpness
+        def _clause_violated(x: jnp.ndarray) -> jnp.ndarray:
+            val = jnp.ones(())
+            for i, positive in lits:
+                val = val * _soft_threshold(x[i], 0.5, "less" if positive else "greater", s)
+            return val
+        return _clause_violated
 
     raise TypeError(f"Unknown feature spec type: {type(spec)}")
 

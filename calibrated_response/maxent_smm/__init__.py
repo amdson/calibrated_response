@@ -7,6 +7,7 @@ from calibrated_response.maxent_smm.features import (
     SoftIndicatorFeature,
     ProductMomentFeature,
     ConditionalSoftThresholdFeature,
+    SoftClauseFeature,
     compile_feature,
     compile_feature_vector,
 )
@@ -29,6 +30,7 @@ __all__ = [
     "SoftIndicatorFeature",
     "ProductMomentFeature",
     "ConditionalSoftThresholdFeature",
+    "SoftClauseFeature",
     "compile_feature",
     "compile_feature_vector",
     "EnergyModel",
