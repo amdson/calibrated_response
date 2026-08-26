@@ -1,4 +1,7 @@
-"""Stress test: #SAT (model counting) through the ``maxent_smm`` solver.
+"""Stress test: #SAT (model counting) through the maxent solvers.
+
+``--backend smm`` (default) uses the ``maxent_smm`` energy model;
+``--backend flow`` uses the ``maxent_sampler`` flow, sweeping ``--flow-type``.
 
 Encodes a random k-CNF instance as a MaxEnt problem: each clause becomes a
 ``SoftClauseFeature`` (soft indicator that the clause is *violated*) with
@@ -25,6 +28,7 @@ Usage::
 
     python examples/maxent_smm_sat_count.py --n 8 --m 14 --seed 1
     python examples/maxent_smm_sat_count.py --n 8 --m 14 --sharpness 10 40 80
+    python examples/maxent_smm_sat_count.py --n 8 --m 14 --backend flow --flow-type affine sigmix
 """
 
 from __future__ import annotations
@@ -113,9 +117,61 @@ def simplify(n: int, clauses: Sequence[Clause], fixed: dict[int, bool]):
 # MaxEnt encoding / fit
 # ---------------------------------------------------------------------------
 
-def fit_instance(n: int, clauses: Sequence[Clause], *, sharpness: float,
-                 iterations: int, chains: int, lr: float, l2: float,
-                 hmc_step: float, leapfrog: int, seed: int, verbose: bool):
+def fit_flow(n: int, clauses: Sequence[Clause], *, flow_type: str, steps: int,
+             lr: float, n_samples: int, pseudo_n: float | None, seed: int,
+             verbose: bool, **builder_kw):
+    """Fit the flow sampler (``maxent_sampler``) to ``clauses``.
+
+    No custom feature is needed: the flow builder's proposition grammar
+    accepts expressions, so a clause ``(a v ~b v c)`` is the plain
+    ``ProbabilityEstimate``  ``P(max(x_a, max(1 - x_b, x_c)) > 0.5) = 1``.
+    Indicators are straight-through by default (exact forward event), and
+    ``P = 1`` under the nll penalty maps to the capped pseudo-count k = 1e4
+    unless ``pseudo_n`` overrides it.
+
+    Returns ``(samples, info)`` like :func:`fit_smm`; ``info`` additionally
+    carries ``entropy_count = exp(H + n log 2)`` -- the flow's *exact* joint
+    differential entropy turned into a model count (uniform over ``N``
+    orthants of volume ``2^-n`` has ``H = log N - n log 2``).
+    """
+    from calibrated_response.maxent_sampler import DistributionBuilder as Flow
+    from calibrated_response.models.query import InequalityProposition, ProbabilityEstimate
+
+    def lit(v, pos):
+        return f"x{v}" if pos else f"(1 - x{v})"
+
+    def clause_expr(c):
+        expr = lit(*c[-1])
+        for v, pos in reversed(c[:-1]):
+            expr = f"max({lit(v, pos)}, {expr})"
+        return expr
+
+    variables = [BinaryVariable(name=f"x{i}", description=f"SAT variable {i}")
+                 for i in range(n)]
+    ests = [ProbabilityEstimate(
+                id=f"c{j}", probability=1.0, n=pseudo_n,
+                proposition=InequalityProposition(
+                    variable=clause_expr(c), variable_type="continuous",
+                    threshold=0.5, is_lower_bound=True))
+            for j, c in enumerate(clauses)]
+    b = Flow(variables, ests, flow_type=flow_type, **builder_kw)
+    if b.skipped:
+        raise RuntimeError(f"flow builder skipped: {b.skipped}")
+    t0 = time.time()
+    b.fit(steps=steps, lr=lr, n_samples=n_samples, seed=seed,
+          log_every=(steps // 5 if verbose else 0))
+    info = {"fit_sec": time.time() - t0, "history": b.history}
+    samples = np.asarray(b.sample(8192, seed=seed + 1))
+    H = float(b.entropy(n_samples=20000, seed=seed + 2))
+    info["entropy"] = H
+    info["entropy_count"] = float(np.exp(H + n * np.log(2.0)))
+    info["fresh"] = np.asarray(b.sample(8192, seed=seed + 3))
+    return samples, info
+
+
+def fit_smm(n: int, clauses: Sequence[Clause], *, sharpness: float,
+            iterations: int, chains: int, lr: float, l2: float,
+            hmc_step: float, leapfrog: int, seed: int, verbose: bool):
     """Fit the maxent_smm energy model to ``clauses``; return (samples, info).
 
     ``samples`` is an ``(N, n)`` array in ``[0,1]^n``: the solver's persistent
@@ -215,6 +271,17 @@ def main():
     ap.add_argument("--l2", type=float, default=0.0)
     ap.add_argument("--hmc-step", type=float, default=0.02)
     ap.add_argument("--leapfrog", type=int, default=8)
+    ap.add_argument("--backend", choices=["smm", "flow"], default="smm")
+    ap.add_argument("--flow-type", nargs="+", default=["affine", "spline", "sigmix", "dsf"])
+    ap.add_argument("--flow-steps", type=int, default=1500)
+    ap.add_argument("--flow-lr", type=float, default=1e-3)
+    ap.add_argument("--flow-samples", type=int, default=2048)
+    ap.add_argument("--pseudo-n", type=float, default=None,
+                    help="pseudo-count k for the P=1 clause claims (default: capped 1e4)")
+    ap.add_argument("--n-components", type=int, default=1,
+                    help="flow: Gaussian-mixture base components (multimodality knob)")
+    ap.add_argument("--soft-indicators", action="store_true",
+                    help="flow: sigmoid indicators instead of straight-through")
     ap.add_argument("--no-jvv", action="store_true")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
@@ -233,25 +300,48 @@ def main():
         print("UNSAT instance -- pick another seed.")
         return
 
-    for s in args.sharpness:
-        print(f"\n{'=' * 72}\nsharpness = {s}")
+    if args.backend == "smm":
+        configs = [(f"maxent_smm  sharpness = {s}", s) for s in args.sharpness]
+    else:
+        configs = [(f"flow  flow_type = {ft}", ft) for ft in args.flow_type]
 
-        def fit(n_, cl_, seed=args.seed):
-            return fit_instance(
-                n_, cl_, sharpness=s, iterations=args.iterations,
-                chains=args.chains, lr=args.lr, l2=args.l2,
-                hmc_step=args.hmc_step, leapfrog=args.leapfrog,
-                seed=seed, verbose=args.verbose)
+    for title, knob in configs:
+        print(f"\n{'=' * 72}\n{title}")
+
+        if args.backend == "smm":
+            def fit(n_, cl_, seed=args.seed, s=knob):
+                return fit_smm(
+                    n_, cl_, sharpness=s, iterations=args.iterations,
+                    chains=args.chains, lr=args.lr, l2=args.l2,
+                    hmc_step=args.hmc_step, leapfrog=args.leapfrog,
+                    seed=seed, verbose=args.verbose)
+        else:
+            def fit(n_, cl_, seed=args.seed, ft=knob):
+                return fit_flow(
+                    n_, cl_, flow_type=ft, steps=args.flow_steps, lr=args.flow_lr,
+                    n_samples=args.flow_samples, pseudo_n=args.pseudo_n,
+                    seed=seed, verbose=args.verbose,
+                    n_components=args.n_components,
+                    st_indicators=not args.soft_indicators)
 
         samples, info = fit(args.n, clauses)
-        h = info["history"]
-        print(f"  fit: {info['history']['iteration'][-1]} iters in {info['fit_sec']:.1f}s  "
-              f"final max|E[f]-0| = {h['max_error'][-1]:.2e}  "
-              f"accept = {h['accept_rate'][-1]:.2f}  step = {h['step_size'][-1]:.4f}")
-        print(f"  theta (clause multipliers): "
-              + " ".join(f"{t:.1f}" for t in np.asarray(info["theta"])))
+        if args.backend == "smm":
+            h = info["history"]
+            print(f"  fit: {h['iteration'][-1]} iters in {info['fit_sec']:.1f}s  "
+                  f"final max|E[f]-0| = {h['max_error'][-1]:.2e}  "
+                  f"accept = {h['accept_rate'][-1]:.2f}  step = {h['step_size'][-1]:.4f}")
+            print(f"  theta (clause multipliers): "
+                  + " ".join(f"{t:.1f}" for t in np.asarray(info["theta"])))
+            sample_sets = (("persistent chains", samples), ("fresh chains", info["fresh"]))
+        else:
+            print(f"  fit: {args.flow_steps} steps in {info['fit_sec']:.1f}s  "
+                  f"final loss = {info['history'][-1]:.4f}")
+            print(f"  exact flow entropy H = {info['entropy']:.3f} nats  ->  "
+                  f"entropy count estimate exp(H + n log 2) = {info['entropy_count']:.2f}"
+                  f"   (true {bf['count']})")
+            sample_sets = (("flow samples", samples),)
 
-        for label, smp in (("persistent chains", samples), ("fresh chains", info["fresh"])):
+        for label, smp in sample_sets:
             st = orthant_stats(smp, clauses, bf)
             print(f"\n  [{label}]  N={len(smp)}")
             print(f"    P(sample satisfies all clauses)  = {st['p_sat']:.4f}")
