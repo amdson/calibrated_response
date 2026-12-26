@@ -1,0 +1,48 @@
+{
+"part1": [
+0.47, 0.27, 0.42, 0.17, 0.31, 0.68, 0.35, 0.47, 0.23, 0.53,
+0.22, 0.50, 0.34, 0.27, 0.28, 0.36, 0.21, 0.64, 0.33, 0.37,
+0.33, 0.60, 0.64, 0.45, 0.42, 0.31, 0.42, 0.27, 0.63, 0.13,
+0.44, 0.48, 0.69, 0.36, 0.34, 0.23, 0.56, 0.34, 0.30, 0.32,
+0.24, 0.46, 0.17, 0.24, 0.24, 0.51, 0.17, 0.64, 0.13, 0.10,
+0.52, 0.63, 0.21, 0.15, 0.67, 0.30, 0.22, 0.35, 0.77, 0.49,
+0.23, 0.36, 0.17, 0.12, 0.56, 0.41, 0.57, 0.18, 0.52, 0.12,
+0.22, 0.62, 0.56, 0.38, 0.34, 0.15, 0.19, 0.37, 0.43, 0.31,
+0.40, 0.34, 0.20, 0.30, 0.24, 0.27, 0.24, 0.20, 0.88, 0.70,
+0.32, 0.25, 0.61, 0.30, 0.13, 0.43, 0.11, 0.23, 0.31, 0.70,
+0.44, 0.60, 0.62, 0.50, 0.40, 0.21, 0.39, 0.50, 0.38, 0.30,
+0.52, 0.53, 0.20, 0.51, 0.25, 0.18, 0.17, 0.35, 0.57, 0.64,
+0.52, 0.52, 0.60, 0.30, 0.30, 0.37, 0.68, 0.24, 0.73, 0.48,
+0.56, 0.61, 0.37, 0.61, 0.55, 0.45, 0.50, 0.15, 0.09, 0.14,
+0.53, 0.09, 0.33, 0.91, 0.67, 0.26, 0.57, 0.27, 0.23, 0.42,
+0.73, 0.71, 0.46, 0.46, 0.39, 0.40, 0.79, 0.48, 0.32, 0.15,
+0.22, 0.37, 0.29, 0.62, 0.10, 0.48, 0.31, 0.20, 0.20, 0.50,
+0.39, 0.66, 0.16, 0.20, 0.28, 0.24, 0.40, 0.64, 0.37, 0.26
+],
+"part2": [
+{
+"age65": 0.03, "under35": 0.62, "black": 0.04, "father_college": 0.42, "never_married": 0.94, "childless": 0.66, "kids3": 0.10, "sibs4": 0.22, "retired": 0.01, "self_employed": 0.07, "gov_job": 0.17, "inc90k": 0.30, "inc25k": 0.14, "owns_home": 0.45, "west": 0.72, "rural": 0.10, "both_parents16": 0.55, "democrat": 0.35, "republican": 0.08, "pure_ind": 0.28, "liberal": 0.50, "conservative": 0.11, "more_science": 0.50, "more_altenergy": 0.60, "tax_too_high": 0.60, "allow_atheist": 0.85, "allow_antius_cleric": 0.55, "abortion_any": 0.82, "teen_pill": 0.76, "affair_wrong": 0.64, "gay_ok": 0.86, "spanking_ok": 0.42, "protestant": 0.005, "catholic": 0.005, "raised_none": 0.32, "attends_weekly": 0.004, "born_again": 0.08, "spiritual": 0.48, "not_happy": 0.25, "health_excellent": 0.16, "health_poor": 0.24, "life_exciting": 0.40, "sees_relatives": 0.47, "sees_neighbours": 0.32, "finances_worse": 0.27, "below_avg_income": 0.30, "fears_walking": 0.40, "newspaper_daily": 0.06, "traditional_roles": 0.08, "immigrants_jobs": 0.14, "deport": 0.15, "threatened": 0.17, "lgb": 0.20, "vocab8": 0.22
+},
+{
+"under35": 0.52, "no_hs": 0.02, "father_college": 0.47, "never_married": 0.97, "kids3": 0.003, "retired": 0.02, "gov_job": 0.15, "south": 0.35, "northeast": 0.25, "both_parents16": 0.60, "poor16": 0.33, "veteran": 0.03, "voted20": 0.995, "more_socsec": 0.66, "more_childcare": 0.68, "more_roads": 0.48, "gun_permits": 0.80, "teen_pill": 0.78, "sex_ed": 0.97, "affair_wrong": 0.62, "gay_ok": 0.88, "gay_wrong": 0.05, "spanking_ok": 0.36, "raised_none": 0.27, "prays_daily": 0.15, "religious": 0.10, "spiritual": 0.50, "very_happy": 0.12, "not_happy": 0.30, "health_excellent": 0.13, "health_poor": 0.27, "life_exciting": 0.38, "sees_neighbours": 0.30, "very_satisfied_job": 0.33, "satisfied_money": 0.13, "finances_worse": 0.35, "hunts": 0.05, "preschool_suffers": 0.12, "fewer_immigrants": 0.25, "immigrants_crime": 0.14, "immigrants_jobs": 0.13, "democracy_ok": 0.28, "disrespected": 0.55, "lgb": 0.22
+},
+{
+"age65": 0.05, "under35": 0.45, "female": 0.48, "black": 0.10, "hispanic": 0.13, "usborn": 0.92, "college": 0.72, "no_hs": 0.01, "mother_college": 0.38, "father_college": 0.42, "divorced": 0.11, "never_married": 0.88, "kids3": 0.003, "sibs4": 0.17, "self_employed": 0.04, "inc90k": 0.42, "inc25k": 0.05, "owns_home": 0.40, "south": 0.33, "northeast": 0.18, "west": 0.30, "farm16": 0.07, "both_parents16": 0.64, "veteran": 0.06, "democrat": 0.70, "republican": 0.02, "trump20": 0.003, "more_socsec": 0.60, "more_science": 0.72, "more_altenergy": 0.82, "tax_too_high": 0.42, "allow_racist": 0.40, "abortion_any": 0.92, "sex_ed": 0.985, "premarital_ok": 0.94, "affair_wrong": 0.50, "protestant": 0.005, "catholic": 0.005, "raised_none": 0.28, "never_attends": 0.68, "prays_daily": 0.08, "born_again": 0.06, "religious": 0.04, "very_happy": 0.20, "health_excellent": 0.18, "health_poor": 0.20, "mental_dx": 0.48, "sees_neighbours": 0.30, "goes_to_bar": 0.42, "working_class": 0.33, "satisfied_money": 0.32, "finances_worse": 0.22, "gun_home": 0.12, "newspaper_daily": 0.12, "workway_up": 0.14, "immigrants_crime": 0.06, "threatened": 0.22
+},
+{
+"hispanic": 0.10, "usborn": 0.97, "college": 0.12, "mother_college": 0.07, "father_college": 0.06, "married": 0.75, "divorced": 0.24, "childless": 0.003, "sibs4": 0.45, "retired": 0.01, "self_employed": 0.13, "gov_job": 0.13, "unemp10": 0.40, "inc90k": 0.10, "big_city": 0.005, "democrat": 0.003, "voted20": 0.995, "conservative": 0.65, "more_childcare": 0.58, "more_altenergy": 0.38, "redistribute": 0.38, "abortion_any": 0.28, "gay_wrong": 0.004, "protestant": 0.80, "catholic": 0.06, "attends_weekly": 0.40, "prays_daily": 0.75, "god_certain": 0.83, "atheist_agnostic": 0.01, "spiritual": 0.85, "very_happy": 0.24, "not_happy": 0.26, "health_excellent": 0.003, "mental_dx": 0.45, "conf_banks": 0.10, "conf_business": 0.09, "conf_religion": 0.24, "conf_education": 0.14, "noconf_press": 0.65, "conf_medicine": 0.22, "noconf_congress": 0.66, "conf_military": 0.45, "better_than_parents": 0.52, "good_life": 0.50, "police_escape": 0.67, "fears_walking": 0.35, "gun_home": 0.65, "hunts": 0.41, "gov_help_sick": 0.42, "gov_help_poor": 0.27, "gov_does_too_much": 0.38, "disrespected": 0.48, "threatened": 0.25, "hiv_test": 0.60
+},
+{
+"under35": 0.80, "mother_college": 0.42, "divorced": 0.003, "kids3": 0.003, "sibs4": 0.15, "retired": 0.03, "owns_home": 0.30, "northeast": 0.003, "big_city": 0.25, "farm16": 0.08, "both_parents16": 0.58, "mother_worked": 0.78, "veteran": 0.01, "republican": 0.003, "pure_ind": 0.003, "voted20": 0.07, "liberal": 0.78, "conservative": 0.04, "more_socsec": 0.60, "more_roads": 0.38, "tax_too_high": 0.42, "allow_atheist": 0.88, "allow_racist": 0.30, "allow_antius_cleric": 0.40, "abortion_any": 0.90, "sex_ed": 0.98, "affair_wrong": 0.58, "gay_ok": 0.95, "catholic": 0.05, "no_religion": 0.82, "raised_none": 0.25, "very_happy": 0.18, "mental_dx": 0.60, "goes_to_bar": 0.25, "working_class": 0.58, "satisfied_money": 0.18, "finances_worse": 0.25, "fears_walking": 0.52, "gun_home": 0.22, "tv4h": 0.38, "immigrants_crime": 0.05, "immigrants_jobs": 0.08, "democracy_ok": 0.25, "disrespected": 0.58, "vocab8": 0.28
+},
+{
+"under35": 0.15, "black": 0.25, "hispanic": 0.12, "college": 0.12, "no_hs": 0.11, "mother_college": 0.08, "father_college": 0.08, "never_married": 0.003, "childless": 0.15, "kids3": 0.45, "fulltime": 0.30, "retired": 0.28, "gov_job": 0.35, "inc90k": 0.003, "owns_home": 0.50, "south": 0.58, "northeast": 0.15, "big_city": 0.25, "rural": 0.15, "mother_worked": 0.68, "poor16": 0.50, "democrat": 0.003, "republican": 0.003, "liberal": 0.003, "more_socsec": 0.62, "tax_too_high": 0.62, "allow_racist": 0.50, "allow_antius_cleric": 0.35, "abortion_any": 0.48, "teen_pill": 0.52, "affair_wrong": 0.62, "gay_wrong": 0.004, "catholic": 0.22, "no_religion": 0.50, "raised_none": 0.15, "never_attends": 0.50, "prays_daily": 0.35, "born_again": 0.28, "religious": 0.28, "very_happy": 0.14, "not_happy": 0.42, "health_poor": 0.55, "mental_dx": 0.38, "sees_relatives": 0.30, "goes_to_bar": 0.15, "newspaper_daily": 0.12, "traditional_roles": 0.42, "workway_up": 0.62, "immigrants_crime": 0.45, "deport": 0.58
+},
+{
+"under35": 0.13, "black": 0.06, "hispanic": 0.28, "usborn": 0.80, "divorced": 0.003, "kids3": 0.38, "sibs4": 0.35, "retired": 0.35, "self_employed": 0.18, "gov_job": 0.17, "inc90k": 0.42, "inc25k": 0.08, "south": 0.58, "big_city": 0.20, "farm16": 0.14, "veteran": 0.14, "democrat": 0.42, "voted20": 0.72, "trump20": 0.17, "biden20": 0.52, "liberal": 0.30, "more_childcare": 0.58, "more_altenergy": 0.56, "more_roads": 0.52, "tax_too_high": 0.58, "allow_atheist": 0.82, "allow_antius_cleric": 0.48, "abortion_any": 0.64, "premarital_ok": 0.80, "gay_ok": 0.72, "never_attends": 0.36, "born_again": 0.14, "very_happy": 0.24, "not_happy": 0.20, "health_excellent": 0.15, "life_exciting": 0.40, "mental_dx": 0.18, "sees_relatives": 0.33, "sees_neighbours": 0.28, "sees_friends": 0.30, "working_class": 0.50, "finances_worse": 0.28, "gun_home": 0.42, "hunts": 0.18, "fewer_immigrants": 0.42, "immigrants_jobs": 0.30, "deport": 0.38, "democracy_ok": 0.42, "disrespected": 0.28, "vocab8": 0.20
+},
+{
+"usborn": 0.66, "college": 0.003, "married": 0.62, "divorced": 0.33, "childless": 0.003, "sibs4": 0.58, "retired": 0.01, "gov_job": 0.18, "inc90k": 0.18, "inc25k": 0.21, "west": 0.75, "big_city": 0.35, "rural": 0.06, "farm16": 0.15, "both_parents16": 0.50, "democrat": 0.35, "pure_ind": 0.37, "voted20": 0.40, "trump20": 0.08, "biden20": 0.30, "conservative": 0.003, "more_socsec": 0.60, "more_science": 0.38, "more_altenergy": 0.45, "more_roads": 0.48, "tax_too_high": 0.58, "teen_pill": 0.50, "catholic": 0.004, "prays_daily": 0.28, "born_again": 0.22, "very_happy": 0.20, "not_happy": 0.30, "health_excellent": 0.13, "health_poor": 0.42, "sees_neighbours": 0.30, "goes_to_bar": 0.20, "very_satisfied_job": 0.36, "working_class": 0.72, "finances_worse": 0.33, "below_avg_income": 0.47, "hunts": 0.10, "preschool_suffers": 0.45, "workway_up": 0.42, "fewer_immigrants": 0.28, "immigrants_crime": 0.22, "democracy_ok": 0.42, "disrespected": 0.40, "vocab8": 0.05
+}
+]
+}

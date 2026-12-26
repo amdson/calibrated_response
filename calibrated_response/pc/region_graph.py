@@ -51,8 +51,13 @@ class RegionGraph:
     region_info: dict = field(default_factory=dict)
 
 
-def build_region_graph(n_vars, C, K, R, seed=0):
-    """Build a random balanced binary region graph with ``R`` repetitions."""
+def build_region_graph(n_vars, C, K, R, seed=0, orders=None):
+    """Build a balanced binary region graph with ``R`` repetitions.
+
+    If ``orders`` is provided (a sequence of ``R`` permutations of ``0..n_vars-1``),
+    uses those variable orderings instead of random permutations so correlated
+    topics stay grouped deep in the hierarchy.
+    """
     rng = np.random.default_rng(seed)
 
     regions = []          # region id -> ('leaf', var) | ('internal', l, r)
@@ -79,9 +84,9 @@ def build_region_graph(n_vars, C, K, R, seed=0):
         return rid
 
     rep_root_id = []
-    for _ in range(R):
-        order = rng.permutation(n_vars)
-        rep_root_id.append(build_rep(list(order)))
+    for rep in range(R):
+        order = list(orders[rep]) if orders is not None else list(rng.permutation(n_vars))
+        rep_root_id.append(build_rep(order))
 
     num_regions = len(regions)
 

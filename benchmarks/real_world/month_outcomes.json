@@ -1,0 +1,658 @@
+{
+ "sp500_up": {
+  "answer": false,
+  "source": "^GSPC: 30 Oct 7580, last 6893 (last bar 2026-12-15), threshold 7580"
+ },
+ "nasdaq_up": {
+  "answer": false,
+  "source": "^IXIC: 30 Oct 2.544e+04, last 2.311e+04 (last bar 2026-12-15), threshold 2.544e+04"
+ },
+ "russell_up": {
+  "answer": false,
+  "source": "^RUT: 30 Oct 2812, last 2586 (last bar 2026-12-15), threshold 2812"
+ },
+ "nikkei_up": {
+  "answer": false,
+  "source": "^N225: 30 Oct 6.329e+04, last 5.82e+04 (last bar 2026-12-15), threshold 6.329e+04"
+ },
+ "stoxx50_up": {
+  "answer": false,
+  "source": "^STOXX50E: 30 Oct 6131, last 6008 (last bar 2026-12-15), threshold 6131"
+ },
+ "ftse_up": {
+  "answer": false,
+  "source": "^FTSE: 30 Oct 1.073e+04, last 1.06e+04 (last bar 2026-12-15), threshold 1.073e+04"
+ },
+ "hangseng_up": {
+  "answer": false,
+  "source": "^HSI: 30 Oct 2.329e+04, last 2.213e+04 (last bar 2026-12-15), threshold 2.329e+04"
+ },
+ "gold_up": {
+  "answer": false,
+  "source": "GC=F: 30 Oct 3899, last 3738 (last bar 2026-12-15), threshold 3899"
+ },
+ "silver_up": {
+  "answer": false,
+  "source": "SI=F: 30 Oct 49.1, last 42.94 (last bar 2026-12-15), threshold 49.1"
+ },
+ "oil_up": {
+  "answer": false,
+  "source": "CL=F: 30 Oct 104.1, last 76.08 (last bar 2026-12-15), threshold 104.1"
+ },
+ "natgas_up": {
+  "answer": true,
+  "source": "NG=F: 30 Oct 2.898, last 3.852 (last bar 2026-12-15), threshold 2.898"
+ },
+ "copper_up": {
+  "answer": false,
+  "source": "HG=F: 30 Oct 6.458, last 5.244 (last bar 2026-12-15), threshold 6.458"
+ },
+ "btc_up": {
+  "answer": false,
+  "source": "BTC-USD: 30 Oct 7.72e+04, last 4.423e+04 (last bar 2026-12-15), threshold 7.72e+04"
+ },
+ "eth_up": {
+  "answer": false,
+  "source": "ETH-USD: 30 Oct 2241, last 1380 (last bar 2026-12-15), threshold 2241"
+ },
+ "eurusd_up": {
+  "answer": false,
+  "source": "EURUSD=X: 30 Oct 1.118, last 1.074 (last bar 2026-12-15), threshold 1.118"
+ },
+ "usdjpy_up": {
+  "answer": true,
+  "source": "JPY=X: 30 Oct 157.8, last 161.8 (last bar 2026-12-15), threshold 157.8"
+ },
+ "nvda_up": {
+  "answer": false,
+  "source": "NVDA: 30 Oct 204.6, last 119.2 (last bar 2026-12-15), threshold 204.6"
+ },
+ "aapl_up": {
+  "answer": false,
+  "source": "AAPL: 30 Oct 344.6, last 327.7 (last bar 2026-12-15), threshold 344.6"
+ },
+ "msft_up": {
+  "answer": false,
+  "source": "MSFT: 30 Oct 521.9, last 422.3 (last bar 2026-12-15), threshold 521.9"
+ },
+ "googl_up": {
+  "answer": false,
+  "source": "GOOGL: 30 Oct 279.8, last 262.6 (last bar 2026-12-15), threshold 279.8"
+ },
+ "amzn_up": {
+  "answer": true,
+  "source": "AMZN: 30 Oct 240.4, last 250.9 (last bar 2026-12-15), threshold 240.4"
+ },
+ "meta_up": {
+  "answer": true,
+  "source": "META: 30 Oct 615, last 657.7 (last bar 2026-12-15), threshold 615"
+ },
+ "tsla_up": {
+  "answer": false,
+  "source": "TSLA: 30 Oct 399.8, last 366.2 (last bar 2026-12-15), threshold 399.8"
+ },
+ "amd_up": {
+  "answer": false,
+  "source": "AMD: 30 Oct 504.8, last 415.8 (last bar 2026-12-15), threshold 504.8"
+ },
+ "intc_up": {
+  "answer": false,
+  "source": "INTC: 30 Oct 65.76, last 51.32 (last bar 2026-12-15), threshold 65.76"
+ },
+ "jpm_up": {
+  "answer": false,
+  "source": "JPM: 30 Oct 337, last 290.4 (last bar 2026-12-15), threshold 337"
+ },
+ "xom_up": {
+  "answer": false,
+  "source": "XOM: 30 Oct 187.2, last 146.6 (last bar 2026-12-15), threshold 187.2"
+ },
+ "lly_up": {
+  "answer": false,
+  "source": "LLY: 30 Oct 1418, last 1347 (last bar 2026-12-15), threshold 1418"
+ },
+ "unh_up": {
+  "answer": false,
+  "source": "UNH: 30 Oct 407, last 337.8 (last bar 2026-12-15), threshold 407"
+ },
+ "ba_up": {
+  "answer": false,
+  "source": "BA: 30 Oct 171.6, last 150.2 (last bar 2026-12-15), threshold 171.6"
+ },
+ "wmt_up": {
+  "answer": false,
+  "source": "WMT: 30 Oct 123.5, last 120.4 (last bar 2026-12-15), threshold 123.5"
+ },
+ "dis_up": {
+  "answer": true,
+  "source": "DIS: 30 Oct 110.9, last 129.7 (last bar 2026-12-15), threshold 110.9"
+ },
+ "coin_up": {
+  "answer": false,
+  "source": "COIN: 30 Oct 143.5, last 90.3 (last bar 2026-12-15), threshold 143.5"
+ },
+ "pltr_up": {
+  "answer": false,
+  "source": "PLTR: 30 Oct 184.1, last 178 (last bar 2026-12-15), threshold 184.1"
+ },
+ "dal_up": {
+  "answer": true,
+  "source": "DAL: 30 Oct 80.15, last 80.37 (last bar 2026-12-15), threshold 80.15"
+ },
+ "tlt_up": {
+  "answer": true,
+  "source": "TLT: 30 Oct 81.84, last 82.33 (last bar 2026-12-15), threshold 81.84"
+ },
+ "hyg_up": {
+  "answer": false,
+  "source": "HYG: 30 Oct 77.43, last 76.07 (last bar 2026-12-15), threshold 77.43"
+ },
+ "xle_up": {
+  "answer": false,
+  "source": "XLE: 30 Oct 70.02, last 56.96 (last bar 2026-12-15), threshold 70.02"
+ },
+ "xlu_up": {
+  "answer": false,
+  "source": "XLU: 30 Oct 43.43, last 41.89 (last bar 2026-12-15), threshold 43.43"
+ },
+ "itb_up": {
+  "answer": false,
+  "source": "ITB: 30 Oct 92.74, last 85.73 (last bar 2026-12-15), threshold 92.74"
+ },
+ "kre_up": {
+  "answer": false,
+  "source": "KRE: 30 Oct 72.01, last 60.24 (last bar 2026-12-15), threshold 72.01"
+ },
+ "sp500_up5": {
+  "answer": false,
+  "source": "^GSPC: 30 Oct 7580, last 6893 (last bar 2026-12-15), threshold 7959"
+ },
+ "sp500_dip5": {
+  "answer": true,
+  "source": "^GSPC: 30 Oct 7580, min 6893 (last bar 2026-12-15), threshold 7201"
+ },
+ "vix_above25": {
+  "answer": true,
+  "source": "^VIX: 30 Oct 19.42, max 35.89 (last bar 2026-12-15), threshold 25"
+ },
+ "vix_low": {
+  "answer": false,
+  "source": "^VIX: 30 Oct 19.42, last 25.4 (last bar 2026-12-15), threshold 16"
+ },
+ "yield10_above5": {
+  "answer": false,
+  "source": "^TNX: 30 Oct 4.929, last 4.839 (last bar 2026-12-15), threshold 5"
+ },
+ "yield10_below47": {
+  "answer": false,
+  "source": "^TNX: 30 Oct 4.929, last 4.839 (last bar 2026-12-15), threshold 4.7"
+ },
+ "oil_up8": {
+  "answer": false,
+  "source": "CL=F: 30 Oct 104.1, last 76.08 (last bar 2026-12-15), threshold 112.4"
+ },
+ "oil_down10": {
+  "answer": true,
+  "source": "CL=F: 30 Oct 104.1, last 76.08 (last bar 2026-12-15), threshold 93.71"
+ },
+ "btc_up15": {
+  "answer": false,
+  "source": "BTC-USD: 30 Oct 7.72e+04, last 4.423e+04 (last bar 2026-12-15), threshold 8.878e+04"
+ },
+ "btc_dip15": {
+  "answer": true,
+  "source": "BTC-USD: 30 Oct 7.72e+04, min 4.302e+04 (last bar 2026-12-15), threshold 6.562e+04"
+ },
+ "gold_up5": {
+  "answer": false,
+  "source": "GC=F: 30 Oct 3899, last 3738 (last bar 2026-12-15), threshold 4094"
+ },
+ "nvda_up10": {
+  "answer": false,
+  "source": "NVDA: 30 Oct 204.6, last 119.2 (last bar 2026-12-15), threshold 225.1"
+ },
+ "tsla_up10": {
+  "answer": false,
+  "source": "TSLA: 30 Oct 399.8, last 366.2 (last bar 2026-12-15), threshold 439.8"
+ },
+ "natgas_up20": {
+  "answer": true,
+  "source": "NG=F: 30 Oct 2.898, last 3.852 (last bar 2026-12-15), threshold 3.478"
+ },
+ "warm_nyc": {
+  "answer": true,
+  "source": "New York City: 14.9 against a 1991-2020 average of 11.2"
+ },
+ "warm_chicago": {
+  "answer": true,
+  "source": "Chicago: 11.2 against a 1991-2020 average of 7.6"
+ },
+ "warm_la": {
+  "answer": true,
+  "source": "Los Angeles: 23.4 against a 1991-2020 average of 22.8"
+ },
+ "warm_dallas": {
+  "answer": true,
+  "source": "Dallas: 19.4 against a 1991-2020 average of 18.9"
+ },
+ "warm_miami": {
+  "answer": true,
+  "source": "Miami: 26.7 against a 1991-2020 average of 25.8"
+ },
+ "warm_seattle": {
+  "answer": true,
+  "source": "Seattle: 11.5 against a 1991-2020 average of 9.5"
+ },
+ "warm_denver": {
+  "answer": true,
+  "source": "Denver: 14.3 against a 1991-2020 average of 10.0"
+ },
+ "warm_atlanta": {
+  "answer": true,
+  "source": "Atlanta: 17.1 against a 1991-2020 average of 16.4"
+ },
+ "warm_boston": {
+  "answer": true,
+  "source": "Boston: 14.3 against a 1991-2020 average of 10.1"
+ },
+ "warm_minneapolis": {
+  "answer": true,
+  "source": "Minneapolis: 9.6 against a 1991-2020 average of 4.8"
+ },
+ "warm_london": {
+  "answer": false,
+  "source": "London: 9.3 against a 1991-2020 average of 10.4"
+ },
+ "warm_paris": {
+  "answer": false,
+  "source": "Paris: 9.8 against a 1991-2020 average of 10.7"
+ },
+ "warm_berlin": {
+  "answer": false,
+  "source": "Berlin: 5.6 against a 1991-2020 average of 7.6"
+ },
+ "warm_tokyo": {
+  "answer": true,
+  "source": "Tokyo: 15.7 against a 1991-2020 average of 15.5"
+ },
+ "warm_delhi": {
+  "answer": false,
+  "source": "Delhi: 26.6 against a 1991-2020 average of 27.2"
+ },
+ "warm_sydney": {
+  "answer": true,
+  "source": "Sydney: 23.6 against a 1991-2020 average of 22.6"
+ },
+ "wet_nyc": {
+  "answer": true,
+  "source": "New York City: 87.1 against a 1991-2020 average of 77.5"
+ },
+ "wet_chicago": {
+  "answer": false,
+  "source": "Chicago: 67.5 against a 1991-2020 average of 67.6"
+ },
+ "wet_la": {
+  "answer": true,
+  "source": "Los Angeles: 59.5 against a 1991-2020 average of 20.0"
+ },
+ "wet_dallas": {
+  "answer": false,
+  "source": "Dallas: 55.8 against a 1991-2020 average of 89.8"
+ },
+ "wet_seattle": {
+  "answer": false,
+  "source": "Seattle: 159.5 against a 1991-2020 average of 193.8"
+ },
+ "wet_atlanta": {
+  "answer": false,
+  "source": "Atlanta: 79.1 against a 1991-2020 average of 94.7"
+ },
+ "wet_london": {
+  "answer": true,
+  "source": "London: 77.7 against a 1991-2020 average of 63.5"
+ },
+ "wet_paris": {
+  "answer": true,
+  "source": "Paris: 81.3 against a 1991-2020 average of 58.6"
+ },
+ "nfl_KC": {
+  "answer": false,
+  "source": "KC: 4 wins in 7 games"
+ },
+ "nfl_PHI": {
+  "answer": false,
+  "source": "PHI: 2 wins in 6 games"
+ },
+ "nfl_BUF": {
+  "answer": true,
+  "source": "BUF: 6 wins in 7 games"
+ },
+ "nfl_BAL": {
+  "answer": false,
+  "source": "BAL: 0 wins in 6 games"
+ },
+ "nfl_DET": {
+  "answer": true,
+  "source": "DET: 6 wins in 7 games"
+ },
+ "nfl_GB": {
+  "answer": false,
+  "source": "GB: 2 wins in 5 games"
+ },
+ "nfl_LAR": {
+  "answer": true,
+  "source": "LAR: 4 wins in 6 games"
+ },
+ "nfl_SEA": {
+  "answer": true,
+  "source": "SEA: 4 wins in 6 games"
+ },
+ "nfl_DEN": {
+  "answer": true,
+  "source": "DEN: 5 wins in 6 games"
+ },
+ "nfl_NE": {
+  "answer": false,
+  "source": "NE: 3 wins in 6 games"
+ },
+ "nfl_DAL": {
+  "answer": false,
+  "source": "DAL: 2 wins in 6 games"
+ },
+ "nfl_SF": {
+  "answer": true,
+  "source": "SF: 6 wins in 6 games"
+ },
+ "nba_OKC": {
+  "answer": false,
+  "source": "OKC: 9 wins in 19 games"
+ },
+ "nba_SA": {
+  "answer": true,
+  "source": "SA: 18 wins in 22 games"
+ },
+ "nba_NY": {
+  "answer": true,
+  "source": "NY: 12 wins in 20 games"
+ },
+ "nba_CLE": {
+  "answer": false,
+  "source": "CLE: 6 wins in 20 games"
+ },
+ "nba_DEN": {
+  "answer": false,
+  "source": "DEN: 11 wins in 19 games"
+ },
+ "nba_HOU": {
+  "answer": true,
+  "source": "HOU: 13 wins in 19 games"
+ },
+ "nba_LAL": {
+  "answer": true,
+  "source": "LAL: 15 wins in 19 games"
+ },
+ "nba_BOS": {
+  "answer": true,
+  "source": "BOS: 15 wins in 22 games"
+ },
+ "nba_GS": {
+  "answer": false,
+  "source": "GS: 11 wins in 19 games"
+ },
+ "nba_DET": {
+  "answer": false,
+  "source": "DET: 10 wins in 19 games"
+ },
+ "fed_cut_dec": {
+  "answer": false,
+  "source": "https://www.advisorperspectives.com/dshort/updates/2026/12/09/feds-interest-rate-decision-december-9-2026 : raised to 4.00-4.25%"
+ },
+ "fed_hike_dec": {
+  "answer": true,
+  "source": "https://www.advisorperspectives.com/dshort/updates/2026/12/09/feds-interest-rate-decision-december-9-2026 : raised to 4.00-4.25%"
+ },
+ "cpi_nov_higher": {
+  "answer": null,
+  "source": "VOID: BLS published no 12-month rate for October 2026 (October 2025 prices were not collected)"
+ },
+ "cpi_oct_higher": {
+  "answer": null,
+  "source": "VOID: BLS published no 12-month rate for October 2026 (October 2025 prices were not collected)"
+ },
+ "unemp_nov_higher": {
+  "answer": false,
+  "source": "https://www.babypips.com/news/headline-us-jobs-report-november-2026-payrolls-fall-6000-fed : payrolls -6,000; unemployment 4.0% after 4.1%"
+ },
+ "payrolls_nov_50k": {
+  "answer": false,
+  "source": "https://www.babypips.com/news/headline-us-jobs-report-november-2026-payrolls-fall-6000-fed : payrolls -6,000; unemployment 4.0% after 4.1%"
+ },
+ "payrolls_nov_negative": {
+  "answer": true,
+  "source": "https://www.babypips.com/news/headline-us-jobs-report-november-2026-payrolls-fall-6000-fed : payrolls -6,000; unemployment 4.0% after 4.1%"
+ },
+ "boe_cut_nov": {
+  "answer": false,
+  "source": "https://www.mta.org.uk/resources/monetary-policy-committee-interest-rate-decision-november-2026/ : raised to 4%"
+ },
+ "gasoline_lower": {
+  "answer": true,
+  "source": "EIA weekly regular: $4.153 on 2 Nov (ycharts), $3.393 on 14 Dec (unitedstatestribune.com)"
+ },
+ "dem_house": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections : Democrats 260 seats, 56.3% to 42.1%"
+ },
+ "dem_house_230": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections : Democrats 260 seats, 56.3% to 42.1%"
+ },
+ "dem_house_240": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections : Democrats 260 seats, 56.3% to 42.1%"
+ },
+ "dem_senate_49": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections : Democrats 54 plus 2 independents"
+ },
+ "dem_senate_51": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections : Democrats 54 plus 2 independents"
+ },
+ "house_popvote_d6": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections : Democrats 260 seats, 56.3% to 42.1%"
+ },
+ "sen_NC": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_ME": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_OH": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_TX": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_IA": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_AK": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_GA": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_MI": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_NH": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_MN": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_FL": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections : Moody (R) 50.9%"
+ },
+ "sen_NE_osborn": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections : Ricketts (R) 49.8%, Osborn 44.2%"
+ },
+ "gov_GA": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_AZ": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_WI": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_MI": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_NV": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_KS": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_IA": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_OH": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_PA": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_NY": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_FL": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections : Donalds (R) 50.0%"
+ },
+ "gov_ME": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "atl_named_storm": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_Atlantic_hurricane_season : last storm Josephine, 21-22 October"
+ },
+ "elnino_dec": {
+  "answer": true,
+  "source": "NOAA CPC discussion of 10 Dec 2026: El Nino Advisory"
+ },
+ "f1_mercedes_abudhabi": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_Abu_Dhabi_Grand_Prix : Verstappen, Red Bull"
+ },
+ "f1_mercedes_vegas": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_Las_Vegas_Grand_Prix : Verstappen, Red Bull"
+ },
+ "f1_antonelli_champion": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_Formula_One_World_Championship"
+ },
+ "epl_arsenal_top": {
+  "answer": true,
+  "source": "Standings after matchday 15 (12-13 Dec): Arsenal 34, Manchester City 28 (footballtransfers.com)"
+ },
+ "epl_mancity_top": {
+  "answer": false,
+  "source": "Standings after matchday 15 (12-13 Dec): Arsenal 34, Manchester City 28 (footballtransfers.com)"
+ },
+ "cfp_sec_top": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026-27_College_Football_Playoff : (1) Georgia"
+ },
+ "cfp_bigten_top": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026-27_College_Football_Playoff : (1) Georgia"
+ },
+ "heisman_qb": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/Heisman_Trophy : Jeremiah Smith, wide receiver"
+ },
+ "hunger_games_100m": {
+  "answer": true,
+  "source": "Box Office Mojo 2026W47: $119.3m"
+ },
+ "hexed_40m": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/Hexed_(2026_film) : $21.1m"
+ },
+ "focker_40m": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/Focker_In-Law : $26.4m"
+ },
+ "cat_in_hat_50m": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/The_Cat_in_the_Hat_(2026_film) : $20m"
+ },
+ "mariah_no1": {
+  "answer": true,
+  "source": "https://www.billboard.com/charts/hot-100/2026-12-12"
+ },
+ "time_poy_single": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/Time_Person_of_the_Year : Dario Amodei"
+ },
+ "starship_launch": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/List_of_Starship_launches : one launch in the window (13 Nov; the next was 21 Dec)"
+ },
+ "starship_two": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/List_of_Starship_launches : one launch in the window (13 Nov; the next was 21 Dec)"
+ },
+ "ukraine_ceasefire": {
+  "answer": false,
+  "source": "https://www.cbsnews.com/news/russia-ukraine-war-ceasefire-christmas-new-year-holidays/ : only short holiday truces, from 24 Dec"
+ },
+ "netanyahu_pm": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/Prime_Minister_of_Israel : Gadi Eisenkot since 10 Dec 2026"
+ },
+ "us_shutdown": {
+  "answer": null,
+  "source": "VOID: funding expired at midnight on 11 Dec and was signed on 12 Dec; sources differ on whether that counts as a lapse"
+ },
+ "us_strike_iran": {
+  "answer": null,
+  "source": "VOID: https://www.criticalthreats.org/analysis/iran-update-december-4-2026 reports near-daily US strikes on Iranian launch sites since 22 Nov but does not say they were on Iranian soil"
+ },
+ "trump_veto": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/List_of_United_States_presidential_vetoes : next veto was 16 Dec, one day after the window"
+ },
+ "scotus_vacancy": {
+  "answer": false,
+  "source": "https://abcnews.com/Politics/supreme-court-justices-alito-thomas-expected-retire-year/story?id=132154865 ; no announcement found"
+ }
+}

@@ -50,6 +50,7 @@ from calibrated_response.models.query import (ConditionalProbabilityEstimate,
                                               EstimateUnion,
                                               ExpectationEstimate,
                                               InequalityProposition,
+                                              OddsRatioEstimate,
                                               ProbabilityEstimate)
 from calibrated_response.models.natural_response import (NaturalEstimateList,
                                                          parse_natural_syntax)
@@ -90,6 +91,11 @@ def quantity_key(est: EstimateUnion) -> tuple:
                 rel)
     if t == "correlation":
         return ("Corr", tuple(sorted((est.variable_a, est.variable_b))), rel)
+    if t == "odds_ratio":
+        return ("OR", tuple(sorted((est.proposition_a.to_query_proposition(),
+                                    est.proposition_b.to_query_proposition()))),
+                tuple(sorted(c.to_query_proposition() for c in est.conditions)),
+                rel)
     if t == "equation":
         return ("EQ", est.lhs, est.rhs, rel)
     raise ValueError(f"unknown estimate type {t!r}")
@@ -163,6 +169,11 @@ def collapse_repeats(estimates, prob_logit_sd: float = 0.3):
             cs = [g.correlation for g in grp]
             out.append(rep.model_copy(update={
                 "correlation": statistics.median(cs)}))
+        elif t == "odds_ratio":
+            ls = [math.log(g.odds_ratio) for g in grp]
+            out.append(rep.model_copy(update={
+                "odds_ratio": math.exp(statistics.median(ls)),
+                "sd": max(prob_logit_sd, statistics.pstdev(ls))}))
         else:
             out.append(rep)
     return out
@@ -177,6 +188,209 @@ def negate(prop):
                                      threshold=prop.threshold,
                                      is_lower_bound=not prop.is_lower_bound)
     return None
+
+
+def _is_canonical_positive(prop) -> bool:
+    """Deterministic polarity choice when pairing ``(b, not b)`` into ``OR``."""
+    if isinstance(prop, EqualityProposition) and isinstance(prop.value, bool):
+        return bool(prop.value)
+    if isinstance(prop, InequalityProposition):
+        return bool(prop.is_lower_bound)
+    return True
+
+
+def complements_to_odds_ratios(
+    estimates,
+    *,
+    default_sd: float = 0.4,
+    keep_unpaired: bool = True,
+    max_abs_log_or: float = 5.0,
+) -> list:
+    """Convert matched complementary conditional arms into symmetric ``OR``s.
+
+    Given ``P(A | B, C) = p1`` and ``P(A | not B, C) = p0`` (point beliefs
+    ``relation == "eq"``), the base-rate error in ``A`` cancels in the log
+    odds ratio ``log OR(A, B | C) = logit(p1) - logit(p0)``, making the link
+    symmetric and decoupling it from base rates.  Benchmarks on both
+    probabilistic circuits and real LLM elicitations (NHANES/GSS/trading days)
+    show ``OR(A, B)`` carries the highest information per link and eliminates
+    base-rate drift and conditioning-direction swaps.
+
+    Unpaired estimates pass through untouched when ``keep_unpaired=True``.
+    """
+    # Map (prop_a_key, context_key, cond_var_key) -> {polarity_bool: (idx, est, prop_b)}
+    arm_buckets: dict = {}
+    for idx, e in enumerate(estimates):
+        if (
+            e.estimate_type != "conditional_probability"
+            or getattr(e, "relation", "eq") != "eq"
+            or not e.conditions
+        ):
+            continue
+        # Try matching any single condition whose complement exists
+        a_key = e.proposition.to_query_proposition()
+        for ci, c_prop in enumerate(e.conditions):
+            neg = negate(c_prop)
+            if neg is None:
+                continue
+            pos_prop = c_prop if _is_canonical_positive(c_prop) else neg
+            pol = _is_canonical_positive(c_prop)
+            ctx = tuple(
+                sorted(
+                    p.to_query_proposition()
+                    for j, p in enumerate(e.conditions)
+                    if j != ci
+                )
+            )
+            bkey = (a_key, ctx, pos_prop.to_query_proposition())
+            slot = arm_buckets.setdefault(bkey, {})
+            if pol not in slot:
+                slot[pol] = (idx, e, pos_prop, [p for j, p in enumerate(e.conditions) if j != ci])
+
+    consumed: set[int] = set()
+    emitted_at: dict[int, OddsRatioEstimate] = {}
+    for bkey, slot in arm_buckets.items():
+        if True not in slot or False not in slot:
+            continue
+        i_pos, e_pos, pos_prop, ctx_props = slot[True]
+        i_neg, e_neg, _, _ = slot[False]
+        if i_pos in consumed or i_neg in consumed:
+            continue
+        consumed.add(i_pos)
+        consumed.add(i_neg)
+        lor = _logit(e_pos.probability) - _logit(e_neg.probability)
+        lor = max(-max_abs_log_or, min(max_abs_log_or, lor))
+        sd = max(
+            e_pos.sd if e_pos.sd is not None else default_sd,
+            e_neg.sd if e_neg.sd is not None else default_sd,
+        )
+        emitted_at[min(i_pos, i_neg)] = OddsRatioEstimate(
+            id=f"OR_{e_pos.id}",
+            proposition_a=e_pos.proposition,
+            proposition_b=pos_prop,
+            conditions=ctx_props,
+            odds_ratio=math.exp(lor),
+            relation="eq",
+            sd=sd,
+        )
+
+    out = []
+    for idx, e in enumerate(estimates):
+        if idx in emitted_at:
+            out.append(emitted_at[idx])
+        elif idx in consumed:
+            continue
+        elif keep_unpaired:
+            out.append(e)
+    return out
+
+
+def combine_estimates(
+    sources,
+    *,
+    default_prob_sd: float = 0.3,
+    default_link_sd: float = 0.4,
+    convert_complements: bool = True,
+) -> list:
+    """Reliability-weighted combination of estimates from multiple LLMs / passes.
+
+    ``sources`` is a sequence of ``(estimates, spec)`` where ``spec`` is an
+    optional dict with per-source calibrated noise widths:
+      * ``prob_sd``: log-odds sd for unconditional base-rate ``P(a)``
+      * ``link_sd``: log-odds sd for links (``OR``, ``P(a | b)``)
+      * ``exp_sd``:  optional value-unit sd for expectations
+      * ``corr_sd``: optional sd for correlations
+
+    Within each source, matched complementary arms ``(P(a|b), P(a|not b))`` are
+    first converted to symmetric ``OR(a, b)`` (when ``convert_complements=True``)
+    so base-rate calibration errors in a weaker model never corrupt link pools.
+    Identical quantities across sources (including unordered ``OR(a, b)``) are
+    pooled by inverse-variance weighting in log-odds / log-OR space with
+    disagreement-widened ``sd`` (base-rate precision is floored at the best
+    single source so correlated training priors do not over-sharpen marginals).
+    """
+    groups: dict = {}
+    order: list = []
+
+    def _eff_sd(est, spec):
+        t = est.estimate_type
+        if t == "probability":
+            base = float(spec.get("prob_sd", default_prob_sd))
+        elif t in ("conditional_probability", "odds_ratio"):
+            base = float(spec.get("link_sd", default_link_sd))
+        elif t in ("expectation", "conditional_expectation"):
+            base = spec.get("exp_sd")
+        elif t == "correlation":
+            base = spec.get("corr_sd")
+        else:
+            base = None
+        if est.sd is not None and base is not None:
+            return max(float(est.sd), float(base))
+        return float(est.sd) if est.sd is not None else (float(base) if base is not None else None)
+
+    for src in sources:
+        ests, spec = (src[0], src[1] or {}) if isinstance(src, tuple) else (src, {})
+        link_sd = float(spec.get("link_sd", default_link_sd))
+        if convert_complements:
+            ests = complements_to_odds_ratios(ests, default_sd=link_sd)
+        for e in ests:
+            k = quantity_key(e)
+            if k not in groups:
+                groups[k] = []
+                order.append(k)
+            groups[k].append((e, _eff_sd(e, spec)))
+
+    out = []
+    for key in order:
+        grp = groups[key]
+        rep, sd0 = grp[0]
+        t = rep.estimate_type
+        if len(grp) == 1:
+            out.append(rep.model_copy(update={"sd": sd0}) if sd0 is not None else rep)
+            continue
+
+        if t in ("probability", "conditional_probability"):
+            vals = [_logit(e.probability) for e, _ in grp]
+            sds = [s if (s is not None and s > 0) else default_prob_sd for _, s in grp]
+            ws = [1.0 / (s * s) for s in sds]
+            wsum = sum(ws)
+            mu = sum(w * v for w, v in zip(ws, vals)) / wsum
+            dis = sum(w * (v - mu) ** 2 for w, v in zip(ws, vals)) / wsum
+            floor_var = (min(sds) ** 2) if t == "probability" else 0.0
+            sd_c = math.sqrt(max(1.0 / wsum, floor_var) + dis)
+            center = 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, mu))))
+            out.append(rep.model_copy(update={"probability": center, "sd": sd_c}))
+        elif t == "odds_ratio":
+            vals = [math.log(max(e.odds_ratio, 1e-6)) for e, _ in grp]
+            sds = [s if (s is not None and s > 0) else default_link_sd for _, s in grp]
+            ws = [1.0 / (s * s) for s in sds]
+            wsum = sum(ws)
+            mu = sum(w * v for w, v in zip(ws, vals)) / wsum
+            dis = sum(w * (v - mu) ** 2 for w, v in zip(ws, vals)) / wsum
+            sd_c = math.sqrt((1.0 / wsum) + dis)
+            out.append(rep.model_copy(update={
+                "odds_ratio": math.exp(max(-5.0, min(5.0, mu))),
+                "sd": sd_c,
+            }))
+        elif t in ("expectation", "conditional_expectation"):
+            vals = [e.expected_value for e, _ in grp]
+            sds = [s for _, s in grp if s is not None and s > 0]
+            if len(sds) == len(grp):
+                ws = [1.0 / (s * s) for s in sds]
+                wsum = sum(ws)
+                mu = sum(w * v for w, v in zip(ws, vals)) / wsum
+                dis = sum(w * (v - mu) ** 2 for w, v in zip(ws, vals)) / wsum
+                sd_c = math.sqrt((1.0 / wsum) + dis)
+            else:
+                mu = statistics.median(vals)
+                sd_c = statistics.pstdev(vals) or None
+            out.append(rep.model_copy(update={"expected_value": mu, "sd": sd_c}))
+        elif t == "correlation":
+            vals = [e.correlation for e, _ in grp]
+            out.append(rep.model_copy(update={"correlation": statistics.median(vals)}))
+        else:
+            out.append(rep)
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -281,17 +495,25 @@ Output estimates using concise mathematical notation with brief reasoning.
 ESTIMATE FORMATS:
 - Probability: P(variable > threshold) = value  or  P(variable = True) = value
 - Expectation: E[variable] = value
+- Odds Ratio (PREFERRED for event links): OR(event_1, event_2) = value [~ sd]
+  (or conditional OR(event_1, event_2 | cond) = value; 1 = unrelated, >1 positive,
+  <1 negative such as 1/4; symmetric in event_1 and event_2; leaves base rates untouched)
 - Conditional Probability: P(variable > threshold | condition) = value
 - Conditional Expectation: E[variable | condition] = value
 - Correlation: Corr(variable_1, variable_2) = value between -1 and 1
+- One-sided directional bounds (when only a floor or ceiling is clear):
+  P(x > t) < 0.2,  P(a = True | b = True) > 0.6,  OR(a, b) > 2.0
 
 RULES:
-- Use P(...) for probabilities, E[...] for expectations, Corr(...) for correlations
+- Use P(...) for probabilities, OR(...) for odds ratios, E[...] for expectations, Corr(...) for correlations
 - Conditions come after | (pipe symbol); multiple conditions separated by commas
-- Probabilities must be between 0 and 1
+- Probabilities must be between 0 and 1; odds ratios must be strictly positive
 - For binary variables use = True or = False; for continuous use > or < with thresholds
+- Prefer OR(a, b) or BOTH complementary conditional arms P(a | b) and P(a | not b)
+  over isolated one-sided conditionals, so links cannot distort base rates
 - Corr(...) is ONLY allowed when at least one variable is continuous; relate two
-  binary variables with a conditional probability instead
+  binary variables with OR(a, b) or complementary conditionals instead
+- Optional '~ w' suffix gives uncertainty in log-odds (e.g. ~ 0.4 confident, ~ 1.0 rough)
 - Variable names must exactly match those provided
 - Include a brief "logic" explanation for each estimate"""
 
@@ -345,17 +567,31 @@ _EST_SCOPES = {
         "for continuous variables. No conditionals, no correlations."),
     "target_connections": (
         "Generate only PAIRWISE estimates linking 'target' to each other "
-        "variable: conditional probabilities with target on either side of "
-        "the |, or Corr(target, x) for continuous x. For each conditional "
-        "P(target = True | c), also give the complementary arm "
-        "P(target = True | not-c) (negate the condition: flip True/False, "
-        "or flip > to <). Cover every variable at least once."),
+        "variable. Prefer symmetric odds ratios OR(target = True, event) = r ~ w "
+        "(or BOTH complementary conditional arms P(target = True | c) and "
+        "P(target = True | not-c) so base-rate errors cancel), or Corr(target, x) "
+        "for continuous x. Cover every variable at least once without repeating "
+        "the same link as both OR and conditionals."),
+    "odds_ratios": (
+        "Generate {n} high-signal symmetric odds ratios OR(event_1, event_2) = r ~ w "
+        "covering every variable (target ~2-4 links per variable; skip weak or "
+        "near-independent pairs). Remember: 1 = unrelated, >1 go together, <1 go "
+        "against each other (fractions like 1/3 allowed), and OR(a, b) = OR(b, a). "
+        "Do NOT repeat a pair in reverse order, and append '~ w' in log-odds "
+        "reflecting genuine uncertainty (~0.4 confident, ~0.8 moderate, ~1.2 rough)."),
+    "both_arms": (
+        "Generate complementary conditional pairs covering the strongest links "
+        "(target ~2-3 pairs per variable, {n} estimates total): for each linked "
+        "pair (a, b), emit BOTH P(a | b) = p1 and P(a | not b) = p0 (flipping "
+        "True/False for binary b or >/< for threshold b), so the link's log odds "
+        "ratio can be read cleanly without base-rate drift. Do not repeat a pair "
+        "in the reverse direction."),
     "pairwise": (
         "Generate estimates linking pairs of NON-target variables to each "
-        "other — conditional probabilities/expectations or correlations "
-        "(with at least one continuous variable). Only include pairs you "
-        "genuinely believe are dependent; independent pairs need no "
-        "estimate."),
+        "other — prefer symmetric OR(a, b) = r ~ w for binary/threshold pairs, "
+        "or conditional expectations / correlations when a variable is continuous. "
+        "Only include strong, genuine dependencies (~2-3 links per variable); "
+        "independent pairs need no estimate."),
     # Spreads, not point expectations: E[x] = 48 tells the solver nothing
     # about whether x clears 50 — without a spread that is decided entirely
     # by the maxent default width. For threshold questions the spread IS the

@@ -1,0 +1,48 @@
+{
+"part1": [
+0.025, 0.16, 0.11, 0.012, 0.37, 0.26, 0.16, 0.13, 0.13, 0.15,
+0.04, 0.16, 0.19, 0.31, 0.045, 0.15, 0.42, 0.36, 0.20, 0.19,
+0.04, 0.32, 0.035, 0.32, 0.17, 0.22, 0.08, 0.11, 0.15, 0.18,
+0.11, 0.11, 0.23, 0.32, 0.155, 0.36, 0.30, 0.095, 0.19, 0.015,
+0.30, 0.085, 0.115, 0.14, 0.15, 0.12, 0.21, 0.14, 0.17, 0.21,
+0.38, 0.13, 0.125, 0.10, 0.25, 0.145, 0.18, 0.34, 0.27, 0.19,
+0.12, 0.21, 0.32, 0.14, 0.25, 0.125, 0.38, 0.34, 0.38, 0.27,
+0.08, 0.06, 0.26, 0.51, 0.31, 0.46, 0.26, 0.70, 0.36, 0.38,
+0.36, 0.045, 0.20, 0.17, 0.055, 0.39, 0.045, 0.39, 0.12, 0.28,
+0.27, 0.35, 0.05, 0.34, 0.25, 0.37, 0.022, 0.19, 0.04, 0.39,
+0.36, 0.46, 0.14, 0.045, 0.025, 0.20, 0.32, 0.06, 0.13, 0.16,
+0.06, 0.59, 0.045, 0.37, 0.28, 0.32, 0.17, 0.21, 0.78, 0.54,
+0.17, 0.26, 0.03, 0.19, 0.34, 0.26, 0.32, 0.27, 0.155, 0.32,
+0.23, 0.29, 0.29, 0.22, 0.53, 0.37, 0.30, 0.04, 0.085, 0.21,
+0.26, 0.125, 0.23, 0.03, 0.72, 0.25, 0.24, 0.25, 0.15, 0.22,
+0.42, 0.33, 0.50, 0.28, 0.155, 0.105, 0.13, 0.43, 0.49, 0.04,
+0.20, 0.25, 0.085, 0.14, 0.16, 0.165, 0.30, 0.045, 0.15, 0.11,
+0.25, 0.30, 0.46, 0.025, 0.82, 0.19, 0.29, 0.24, 0.30, 0.62
+],
+"part2": [
+{
+"age65": 0.04, "under35": 0.48, "female": 0.58, "college": 0.25, "never_married": 0.72, "poor": 0.30, "rich": 0.17, "obese": 0.68, "bmi_under25": 0.04, "tall": 0.20, "short": 0.20, "pulse80": 0.32, "told_htn": 0.42, "htn_med": 0.20, "a1c65": 0.02, "hdl_low": 0.13, "alt40": 0.06, "cotinine10": 0.30, "smoked100": 0.27, "smoker": 0.20, "drinks_weekly": 0.27, "binge_monthly": 0.25, "heavy_ever": 0.08, "sleep_short": 0.33, "sleep_in": 0.42, "stops_breathing": 0.13, "sleepy": 0.20, "tired": 0.06, "phq10": 0.03, "vig_work": 0.13, "walks": 0.23, "vig_rec": 0.24, "sedentary": 0.42, "asthma": 0.18, "chd": 0.007, "heart_attack": 0.01, "liver": 0.02, "thyroid": 0.03, "cancer": 0.015, "transfusion": 0.05, "anemia_treated": 0.05, "told_salt": 0.38, "weak_kidneys": 0.015, "nocturia2": 0.28, "leaks_cough": 0.15, "uninsured": 0.20, "private_ins": 0.65, "poor_health": 0.12, "no_clinic": 0.13, "saw_therapist": 0.08, "food_insecure": 0.30, "working": 0.76, "works45": 0.20, "poor_diet": 0.30, "great_diet": 0.20, "no_dental_access": 0.14, "gum_disease": 0.12, "thinks_overweight": 0.75, "wants_less": 0.86, "lost10": 0.22, "hearing": 0.06
+},
+{
+"age65": 0.003, "female": 0.50, "college": 0.20, "no_hs": 0.10, "poor": 0.15, "obese": 0.72, "bmi40": 0.15, "short": 0.27, "told_chol": 0.52, "a1c65": 0.55, "trig200": 0.30, "uric7": 0.12, "cotinine10": 0.42, "smoker": 0.38, "drinks_weekly": 0.28, "told_sleep": 0.40, "snores": 0.50, "phq10": 0.16, "mod_work": 0.42, "walks": 0.20, "asthma": 0.16, "stroke": 0.04, "copd": 0.14, "cancer": 0.10, "gallstones": 0.15, "told_exercise": 0.68, "controls_weight": 0.62, "weak_kidneys": 0.03, "nocturia2": 0.32, "leaks_cough": 0.26, "uninsured": 0.005, "medicare": 0.04, "no_clinic": 0.07, "saw_therapist": 0.16, "food_insecure": 0.25, "foodstamps_ever": 0.32, "works45": 0.30, "poor_diet": 0.42, "great_diet": 0.12, "eats_out5": 0.30, "frozen_meals": 0.25, "milk_daily": 0.35, "poor_teeth": 0.42, "no_dental_access": 0.27, "lost10": 0.22, "gained10": 0.20, "hiv_test": 0.45, "hearing": 0.25, "hepb_vax": 0.25
+},
+{
+"age45_64": 0.003, "hispanic": 0.08, "asian": 0.02, "white": 0.86, "married": 0.42, "obese": 0.50, "short": 0.50, "sbp130": 0.48, "told_htn": 0.35, "told_chol": 0.48, "diabetes": 0.17, "a1c65": 0.13, "hdl_low": 0.13, "trig200": 0.22, "hgb12": 0.05, "smoked100": 0.93, "smoker": 0.83, "drinks_weekly": 0.22, "binge_monthly": 0.10, "heavy_ever": 0.14, "sleep_short": 0.22, "sleep_in": 0.35, "told_sleep": 0.33, "snores": 0.33, "stops_breathing": 0.20, "feels_down": 0.20, "tired": 0.10, "vig_work": 0.05, "mod_work": 0.28, "mod_rec": 0.30, "arthritis": 0.58, "heart_failure": 0.05, "chd": 0.06, "heart_attack": 0.06, "stroke": 0.08, "copd": 0.25, "liver": 0.05, "gallstones": 0.24, "transfusion": 0.18, "fam_heart": 0.16, "told_overweight": 0.50, "told_exercise": 0.42, "weak_kidneys": 0.04, "uninsured": 0.03, "medicare": 0.90, "medicaid": 0.10, "no_clinic": 0.07, "hospital": 0.10, "food_insecure": 0.13, "working": 0.13, "poor_diet": 0.25, "great_diet": 0.28, "eats_out5": 0.15, "no_dental_access": 0.15, "gum_disease": 0.12, "thinks_overweight": 0.83, "lost10": 0.20, "gained10": 0.15, "hepb_vax": 0.12
+},
+{
+"age65": 0.04, "age45_64": 0.62, "usborn": 0.95, "hispanic": 0.003, "asian": 0.003, "married": 0.50, "never_married": 0.22, "rich": 0.18, "bmi_under25": 0.55, "sbp130": 0.52, "pulse80": 0.18, "htn_med": 0.62, "told_chol": 0.30, "diabetes": 0.07, "hdl_low": 0.13, "uric7": 0.25, "wbc10": 0.07, "drinks_weekly": 0.48, "binge_monthly": 0.42, "heavy_ever": 0.30, "sleep_short": 0.42, "sleep_in": 0.30, "snores": 0.35, "phq10": 0.07, "vig_rec": 0.35, "heart_failure": 0.03, "chd": 0.02, "heart_attack": 0.03, "copd": 0.05, "liver": 0.05, "thyroid": 0.02, "cancer": 0.04, "transfusion": 0.07, "fam_diabetes": 0.48, "told_overweight": 0.15, "told_exercise": 0.30, "told_salt": 0.45, "weak_kidneys": 0.03, "kidney_stones": 0.07, "medicaid": 0.60, "food_insecure": 0.42, "works45": 0.30, "frozen_meals": 0.25, "poor_teeth": 0.55, "no_dental_access": 0.30, "flosses_daily": 0.25, "hepb_vax": 0.35
+},
+{
+"age45_64": 0.003, "hispanic": 0.68, "white": 0.30, "college": 0.30, "never_married": 0.12, "rich": 0.003, "obese": 0.52, "bmi40": 0.04, "short": 0.68, "sbp130": 0.38, "dbp80": 0.18, "pulse80": 0.18, "told_chol": 0.50, "diabetes": 0.20, "a1c65": 0.17, "tc240": 0.15, "hdl_low": 0.08, "trig200": 0.20, "alt40": 0.05, "wbc10": 0.07, "cotinine10": 0.01, "binge_monthly": 0.02, "sleep_short": 0.15, "sleepy": 0.15, "feels_down": 0.27, "tired": 0.12, "phq10": 0.09, "vig_work": 0.04, "mod_work": 0.22, "sedentary": 0.25, "asthma": 0.11, "arthritis": 0.50, "heart_failure": 0.03, "gallstones": 0.20, "transfusion": 0.13, "anemia_treated": 0.05, "fam_heart": 0.11, "told_salt": 0.25, "private_ins": 0.25, "poor_health": 0.30, "no_visits": 0.03, "hospital": 0.08, "food_insecure": 0.30, "works45": 0.003, "poor_diet": 0.30, "frozen_meals": 0.07, "poor_teeth": 0.35, "no_dental_access": 0.12, "flosses_daily": 0.45, "thinks_overweight": 0.58, "wants_less": 0.66, "gained10": 0.10, "hearing": 0.25, "hepb_vax": 0.20
+},
+{
+"age65": 0.003, "female": 0.30, "usborn": 0.58, "hispanic": 0.77, "college": 0.15, "no_hs": 0.30, "married": 0.60, "never_married": 0.10, "poor": 0.38, "rich": 0.15, "bmi_under25": 0.35, "short": 0.35, "dbp80": 0.25, "pulse80": 0.28, "htn_med": 0.85, "a1c65": 0.65, "tc240": 0.07, "hdl_low": 0.28, "hgb12": 0.10, "drinks_weekly": 0.18, "told_sleep": 0.28, "stops_breathing": 0.20, "feels_down": 0.28, "phq10": 0.12, "vig_work": 0.12, "walks": 0.20, "mod_rec": 0.35, "heart_failure": 0.07, "chd": 0.09, "heart_attack": 0.10, "stroke": 0.08, "copd": 0.08, "thyroid": 0.09, "transfusion": 0.13, "anemia_treated": 0.07, "told_overweight": 0.42, "weak_kidneys": 0.08, "nocturia2": 0.35, "poor_health": 0.45, "great_health": 0.12, "saw_therapist": 0.13, "food_insecure": 0.38, "working": 0.42, "poor_diet": 0.35, "great_diet": 0.20, "frozen_meals": 0.15, "milk_daily": 0.37, "poor_teeth": 0.42, "dentist_1y": 0.52, "flosses_daily": 0.32, "thinks_overweight": 0.40, "wants_less": 0.45, "gained10": 0.004, "hiv_test": 0.50, "hepb_vax": 0.28
+},
+{
+"age65": 0.15, "age45_64": 0.60, "usborn": 0.45, "hispanic": 0.38, "black": 0.15, "white": 0.38, "college": 0.18, "never_married": 0.003, "poor": 0.40, "obese": 0.003, "bmi40": 0.002, "short": 0.07, "sbp130": 0.38, "dbp80": 0.30, "told_htn": 0.42, "hdl_low": 0.25, "alt40": 0.07, "uric7": 0.10, "cotinine10": 0.17, "smoked100": 0.48, "binge_monthly": 0.12, "sleep_short": 0.30, "sleep_in": 0.30, "stops_breathing": 0.12, "sleepy": 0.15, "feels_down": 0.18, "phq10": 0.04, "vig_work": 0.22, "vig_rec": 0.20, "mod_rec": 0.38, "asthma": 0.08, "arthritis": 0.25, "chd": 0.40, "stroke": 0.08, "copd": 0.06, "liver": 0.05, "thyroid": 0.04, "cancer": 0.06, "anemia_treated": 0.03, "fam_diabetes": 0.62, "told_overweight": 0.15, "told_exercise": 0.42, "told_salt": 0.38, "kidney_stones": 0.12, "poor_health": 0.003, "saw_therapist": 0.04, "foodstamps_ever": 0.40, "works45": 0.30, "poor_diet": 0.003, "eats_out5": 0.25, "frozen_meals": 0.12, "poor_teeth": 0.35, "no_dental_access": 0.28, "wants_less": 0.10, "hepb_vax": 0.20
+},
+{
+"under35": 0.07, "age45_64": 0.68, "female": 0.90, "college": 0.38, "never_married": 0.003, "obese": 0.66, "bmi40": 0.18, "bmi_under25": 0.06, "tall": 0.04, "short": 0.35, "sbp130": 0.25, "dbp80": 0.32, "told_htn": 0.95, "diabetes": 0.12, "tc240": 0.11, "uric7": 0.07, "hgb12": 0.17, "smoked100": 0.40, "smoker": 0.04, "sleep_in": 0.30, "snores": 0.38, "stops_breathing": 0.27, "sleepy": 0.42, "vig_work": 0.20, "mod_work": 0.48, "vig_rec": 0.22, "asthma": 0.22, "heart_failure": 0.02, "transfusion": 0.25, "fam_diabetes": 0.48, "told_overweight": 0.68, "controls_weight": 0.72, "weak_kidneys": 0.04, "kidney_stones": 0.17, "uninsured": 0.004, "medicare": 0.06, "medicaid": 0.04, "poor_health": 0.20, "hospital": 0.14, "working": 0.66, "works45": 0.20, "poor_diet": 0.35, "frozen_meals": 0.20, "poor_teeth": 0.20, "no_dental_access": 0.12, "flosses_daily": 0.33, "wants_less": 0.92, "lost10": 0.20
+}
+]
+}

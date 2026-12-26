@@ -9,60 +9,22 @@ multi-condition conjunctions are silently decomposed.
 This module routes the *flow builder's* output into an energy fit instead, so
 the elicitation DSL, ``sample_losses.py``'s per-estimate dispatch, and
 ``_add``'s belief calibration (Fisher-matched pseudo-counts, log-odds slack,
-one-sided hinges) all apply unchanged. The two pieces that make that possible:
+one-sided hinges) all apply unchanged.
 
-**Units.** The flow's constraint closures read ``x`` in ORIGINAL variable
-units; HMC chains live in normalised ``[0, 1]^D``. ``rescale_terms`` composes
-the affine denormalisation into each term's ``h``, so everything downstream --
-energy, gradient, moments, penalty -- speaks one coordinate system.
+**Pluggable samplers.** ``fit_terms`` delegates chain initialization and
+transitions to a :class:`~calibrated_response.maxent_smm.mcmc.SamplerKernel`:
 
-**The energy family.** ``E(theta, x) = theta . H(x)``, where ``H`` is the
-stacked per-sample statistics of the constraint terms themselves. This is the
-exponential family whose sufficient statistics are exactly the moments the
-penalties depend on, which has two consequences worth stating:
-
-* it is maxent subject to those moments *by construction* -- no entropy term
-  exists or is needed, unlike the flow;
-* every coordinate of ``dphi/dm`` has a matching ``theta`` coordinate to act
-  on. The nll kinds request ``(v, v**2)``, so the second moment enters the
-  family automatically -- the requirement that would otherwise have to be
-  remembered separately for every nll constraint.
-
-**The entropy term is not optional in general.** An energy that is linear in
-``theta`` over fixed features is a minimal exponential family: exactly one
-``theta`` realises a given moment vector, so equality constraints pin the fit
-and it is maxent for free. Neither half of that is general.
-
-* A **one-sided** constraint is identically flat inside its satisfied region --
-  ``phi`` and ``dphi/dm`` are both zero -- so every ``theta`` there optimises
-  ``phi`` and the fit stops wherever its trajectory lands.
-* A **neural** energy (which ``MaxEntSolver.build`` accepts, and which is the
-  point of a general EBM) has many parameter settings per moment vector, so
-  even equality constraints leave the answer undetermined.
-
-Both are the same failure: the objective stops selecting a distribution. The
-fix is the one the flow already uses -- an explicit ``-entropy_reg * H`` -- and
-it is available here despite ``log Z`` being intractable, because the entropy
-*gradient* is a covariance:
-
-    grad_theta H  =  -Cov( E_theta(x), grad_theta E_theta(x) )
-
-See :func:`~calibrated_response.maxent_smm.term_gradient.build_entropy_grad`.
-``entropy_reg=1.0`` (the default, matching the flow) is the true
-soft-constrained maxent objective. Measured on ``E[a] <= 0.3`` over [0,1]:
-0.2226 at ``entropy_reg=0`` versus 0.3047 at 1.0, against a maxent answer of
-exactly 0.3; equality and slack constraints are unaffected, as expected.
-
-The entropy VALUE remains unavailable (that really does need ``log Z``), so an
-``entropy()`` readout still wants AIS or thermodynamic integration.
-
-Sharp edge: the energy features must be differentiable in ``x`` for HMC, so
-this path forces ``st_indicators=False``. The flow's straight-through
-indicator has a hard step in its forward pass, which would make the
-Hamiltonian discontinuous and wreck acceptance. Hard indicators remain usable
-for the constrained *statistics* (the score-function estimator never
-differentiates them w.r.t. ``x``), but that requires splitting the energy
-features from the statistics -- not done here.
+* ``sampler="mixed"`` (default): gradient-free mixed discrete-Gibbs + 1-D
+  continuous MH + exact single-chain coupled-pair flips + split-ensemble DE-XOR
+  (:func:`~calibrated_response.maxent_smm.mixed_mcmc.make_mixed_kernel`),
+  keeping binary variables strictly on ``{0, 1}`` with exact hard indicators
+  (``st_indicators=True``).
+* ``sampler="hmc"``: changing-energy-aware continuous (PT-)HMC with Jarzynski
+  SMC reweighting, online diagonal Fisher+variance mass matrix, partial
+  momentum refreshment, and adaptive DEO parallel tempering
+  (:func:`~calibrated_response.maxent_smm.mcmc.make_hmc_kernel`).
+* ``sampler_factory(terms, energy_fn, scales, n_vars) -> SamplerKernel``:
+  custom plug-in kernel override.
 """
 
 from __future__ import annotations
@@ -77,12 +39,11 @@ import numpy as np
 import optax
 
 from calibrated_response.maxent_sampler.constraint_terms import build_term
-from calibrated_response.maxent_smm.mcmc import (
-    HMCConfig, PersistentBuffer, advance_buffer, build_hmc_step_fn,
-)
-from calibrated_response.maxent_smm.term_gradient import (
-    build_entropy_grad, build_term_grad, stack_terms,
-)
+from calibrated_response.maxent_smm.fast_terms import compile_fast_terms
+from calibrated_response.maxent_smm.mcmc import SamplerKernel, make_hmc_kernel
+from calibrated_response.maxent_smm.mixed_mcmc import make_mixed_kernel
+from calibrated_response.maxent_smm.term_gradient import stack_terms
+from calibrated_response.models.variable import BinaryVariable
 
 # Kinds the flow can fit but an energy backend cannot; see constraint_terms.
 _UNSUPPORTED = {"mmd", "onoff"}
@@ -95,15 +56,11 @@ def compile_estimates(variables, estimates, **builder_kw):
     Reuses ``maxent_sampler.DistributionBuilder`` purely as a *compiler*: it
     runs the estimate dispatch and belief calibration, and we take its
     ``constraints`` list without ever fitting the flow.
-
-    ``**builder_kw`` are the flow builder's options (``prob_penalty``,
-    ``value_penalty``, ``value_rel_sd``, ``corr_sd``, ``eqn_penalty``, ...)
-    and mean exactly what they mean there.
     """
     from calibrated_response.maxent_sampler.distribution_builder import (
         DistributionBuilder as FlowBuilder,
     )
-    builder_kw.setdefault("st_indicators", False)   # HMC needs smooth features
+    builder_kw.setdefault("st_indicators", False)   # smooth features for HMC by default
     if builder_kw.get("robust"):
         raise ValueError(
             "robust=True emits 'onoff' gate constraints, whose learnable "
@@ -122,11 +79,7 @@ def compile_estimates(variables, estimates, **builder_kw):
 
 
 def rescale_terms(terms: Sequence, lower, span) -> list:
-    """Compose normalised -> original denormalisation into each term's ``h``.
-
-    After this, ``h`` accepts ``(N, D)`` states in ``[0, 1]^D``; ``phi`` is
-    untouched (it scores moments, which are already in the target's units).
-    """
+    """Compose normalised -> original denormalisation into each term's ``h``."""
     lower = jnp.asarray(lower, jnp.float32)
     span = jnp.asarray(span, jnp.float32)
     return [dataclasses.replace(t, h=(lambda u, _h=t.h: _h(lower + span * u)))
@@ -134,41 +87,128 @@ def rescale_terms(terms: Sequence, lower, span) -> list:
 
 
 def feature_scales(terms: Sequence, n_vars: int, *, n: int = 4096,
-                   seed: int = 0) -> jnp.ndarray:
-    """Per-statistic scale under the uniform base measure, for conditioning.
-
-    ``theta`` has units of 1/(statistic), so on a variable with span 100 the
-    fitted coefficient is ~100x smaller than on [0,1] -- and Adam's ``lr``
-    lives in theta units. Without standardisation a single ``lr`` cannot serve
-    both, and a wide domain overshoots on its first step.
-
-    Dividing each statistic by its spread under the uniform makes ``theta``
-    dimensionless and O(1). This is a pure reparameterisation: the
-    exponential family, and hence the fitted distribution, is unchanged.
-    """
-    H, _ = stack_terms(terms)
+                   seed: int = 0, _H: Optional[Callable] = None) -> jnp.ndarray:
+    """Per-statistic scale under the uniform base measure, for conditioning."""
+    H = _H if _H is not None else stack_terms(terms)[0]
     u = jax.random.uniform(jax.random.PRNGKey(seed), (n, n_vars))
     h0 = H(u)
     sd = jnp.std(h0, axis=0)
-    # a statistic that is constant under the uniform carries no information;
-    # leave it at scale 1 rather than dividing by ~0
     return jnp.where(sd > 1e-6, sd, 1.0)
 
 
-def build_energy_fn(terms: Sequence, scales=None) -> Callable:
-    """``E(theta, u) -> scalar`` for one normalised state ``u`` of shape (D,).
-
-    The exponential family generated by the constraints' own statistics,
-    optionally standardised by ``scales`` (see :func:`feature_scales`).
-    """
-    H, _ = stack_terms(terms)
+def build_energy_fn(
+    terms: Sequence, scales=None, *, _H: Optional[Callable] = None,
+) -> Callable:
+    """``E(theta, u) -> scalar`` for one normalised state ``u`` of shape (D,)."""
+    H = _H if _H is not None else stack_terms(terms)[0]
     if scales is None:
         def energy_fn(theta, u):
             return jnp.dot(theta, H(u[None, :])[0])
+
+        energy_fn._batch_fn = lambda theta, states: H(states) @ theta
     else:
+        scales = jnp.asarray(scales, jnp.float32)
+
         def energy_fn(theta, u):
             return jnp.dot(theta, H(u[None, :])[0] / scales)
+
+        energy_fn._batch_fn = lambda theta, states: (H(states) / scales) @ theta
+    mk_delta = getattr(H, "_make_coord_delta", None)
+    if mk_delta is not None:
+        energy_fn._coord_delta_fn = mk_delta(scales)
     return energy_fn
+
+
+def build_feature_basis(
+    terms: Sequence,
+    n_vars: int,
+    scales,
+    *,
+    n: int = 4096,
+    seed: int = 0,
+    dedup_corr: float = 0.995,
+    qr_tol: float = 1e-4,
+    _H: Optional[Callable] = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, list[list[int]]]:
+    """Build a sparse, locally orthogonal, deduplicated linear basis ``M``.
+
+    Returns ``(M, mu0, std0, max0, term_blocks)`` where ``M`` has shape
+    ``(K, r)`` with ``r <= K``, such that the reduced basis features::
+
+        B(u) = ((H(u) - mu0) / scales) @ M
+
+    are unit-variance under uniform draws on ``[0, 1]^D``, locally orthogonal
+    within each constraint term (eliminating ``c`` / ``v*c`` / ``v^2*c``
+    collinearity without dense cross-variable rotations), and deduplicated
+    globally (eliminating repeated-feature multiplicity bias across terms).
+    ``term_blocks`` groups basis indices belonging to each multi-stat term for
+    O(r) live per-term correlation whitening.
+    """
+    H = _H if _H is not None else stack_terms(terms)[0]
+    scales_np = np.asarray(scales, dtype=np.float64)
+    u0 = jax.random.uniform(jax.random.PRNGKey(seed), (n, n_vars))
+    h0 = np.asarray(H(u0), dtype=np.float64)
+    mu0 = h0.mean(axis=0)
+    X = (h0 - mu0) / scales_np
+    n_draws, n_params = X.shape
+
+    q_cands, m_cands, t_cands = [], [], []
+    off = 0
+    for ti, t in enumerate(terms):
+        j_dim = t.n_stats
+        if t.kind.startswith("cond_") and j_dim >= 2:
+            order = [1, 0] + list(range(2, j_dim))
+        elif t.kind in ("corr", "corr_ineq") and j_dim == 5:
+            order = [0, 1, 3, 4, 2]
+        else:
+            order = list(range(j_dim))
+
+        local_q, local_m = [], []
+        for idx in order:
+            col = off + idx
+            v = X[:, col].copy()
+            m_vec = np.zeros(n_params, dtype=np.float64)
+            m_vec[col] = 1.0
+            for q_prev, m_prev in zip(local_q, local_m):
+                proj = float(np.dot(q_prev, v)) / n_draws
+                v = v - proj * q_prev
+                m_vec = m_vec - proj * m_prev
+            sd = float(np.sqrt(np.mean(v * v)))
+            if sd > qr_tol:
+                v /= sd
+                m_vec /= sd
+                local_q.append(v)
+                local_m.append(m_vec)
+        q_cands.extend(local_q)
+        m_cands.extend(local_m)
+        t_cands.extend([ti] * len(local_q))
+        off += j_dim
+
+    kept_q, kept_m, kept_t = [], [], []
+    for qv, mv, ti in zip(q_cands, m_cands, t_cands):
+        if kept_q:
+            corrs = np.abs((np.column_stack(kept_q).T @ qv) / n_draws)
+            if float(np.max(corrs)) > dedup_corr:
+                continue
+        kept_q.append(qv)
+        kept_m.append(mv)
+        kept_t.append(ti)
+
+    if not kept_m:
+        M = np.eye(n_params, dtype=np.float64)
+        B0 = X
+        term_blocks = []
+    else:
+        M = np.column_stack(kept_m)
+        B0 = np.column_stack(kept_q)
+        by_term: dict[int, list[int]] = {}
+        for col_i, ti in enumerate(kept_t):
+            by_term.setdefault(ti, []).append(col_i)
+        term_blocks = [blk for blk in by_term.values() if len(blk) >= 2]
+
+    std0 = np.maximum(np.std(B0, axis=0), 1e-6)
+    max0 = np.maximum(np.quantile(np.abs(B0), 0.995, axis=0), 1e-6)
+    return M, mu0, std0, max0, term_blocks
 
 
 # ---------------------------------------------------------------------------
@@ -186,28 +226,36 @@ def fit_terms(
     hmc_leapfrog: int = 8,
     warmup: int = 50,
     entropy_reg: float = 1.0,
+    b1: float = 0.0,
+    b2: float = 0.95,
+    max_delta_e: float = 0.5,
+    min_accept: float = 0.15,
+    sampler: str = "mixed",
+    pool_sweeps: bool = True,
     seed: int = 0,
     verbose: bool = False,
+    track_theta: bool = False,
+    sampler_factory: Optional[Callable[..., SamplerKernel]] = None,
     **builder_kw,
 ):
     """Fit an energy model to elicited estimates via the flow's grammar.
 
     Returns ``(theta, info)``.  ``info`` carries the fitted ``terms``, the
     ``energy_fn``, the final chain ``states``, a ``sample`` callable returning
-    ORIGINAL-unit draws, a per-iteration ``history``, and
-    ``conditional_n_eff``.
+    ORIGINAL-unit draws (with adaptation frozen after warmup), a per-iteration
+    ``history``, and ``conditional_n_eff``.
 
-    **Conditional constraints need chains, not steps.** A conditional ``phi``
-    is a ratio, so its ``dphi/dm`` carries a finite-sample bias scaling like
-    ``1 / (n_chains * P(cond))``. It is silent and it does not average out --
-    more steps make it worse. Check ``info["conditional_n_eff"]`` and treat
-    anything under a few hundred as untrustworthy. Measured on
-    ``P(x>0.5 | rain AND hol) = 0.9`` against a flow reference of
-    ``P(cond) = 0.207``::
-
-        n_chains    256     1024    4096    16384
-        P(cond)     0.014   0.103   0.175   0.184
+    ``sampler`` chooses the built-in :class:`SamplerKernel` when
+    ``sampler_factory`` is None:
+      * ``"mixed"`` (default): gradient-free binary Gibbs + continuous coord-MH
+        + exact coupled-pair flips + DE-XOR (defaults ``st_indicators=True``).
+      * ``"hmc"``: changing-energy-aware PT-HMC with Jarzynski SMC, online
+        diagonal mass matrix, and PMR (uses smooth indicators ``st_indicators=False``).
     """
+    use_mixed = (sampler_factory is None and sampler == "mixed")
+    if use_mixed:
+        builder_kw.setdefault("st_indicators", True)
+
     b, terms, skipped = compile_estimates(variables, estimates, **builder_kw)
     if not terms:
         raise ValueError(f"no fittable constraints; skipped={skipped}")
@@ -215,94 +263,276 @@ def fit_terms(
     lower = np.asarray(b.model.lower, np.float32)
     span = np.asarray(b.model.span, np.float32)
     n_vars = len(lower)
+    is_binary = [isinstance(v, BinaryVariable) for v in variables]
 
     tn = rescale_terms(terms, lower, span)
-    # standardise the energy features so `lr` means the same thing regardless
-    # of variable span; the constraint statistics stay in their own units so
-    # `phi` still scores the elicited targets
-    scales = feature_scales(tn, n_vars, seed=seed)
-    energy_fn = build_energy_fn(tn, scales)
-    grad_energy_fn = jax.grad(energy_fn, argnums=1)
-    _, Phi = stack_terms(tn)
-    H, _ = stack_terms(tn)
+    H, Phi = compile_fast_terms(b.constraints, tn, lower, span, n_vars)
+    scales = feature_scales(tn, n_vars, seed=seed, _H=H)
+    scales_np = np.asarray(scales, dtype=np.float64)
+    scales_j = jnp.asarray(scales, jnp.float32)
+    energy_fn = build_energy_fn(tn, scales_j, _H=H)
     n_params = sum(t.n_stats for t in tn)
 
-    step_fn = build_hmc_step_fn(energy_fn, grad_energy_fn, num_leapfrog=hmc_leapfrog)
-    hmc_cfg = HMCConfig(step_size=hmc_step_size, num_leapfrog_steps=hmc_leapfrog,
-                        adapt_step_size=True)
-    buffer = PersistentBuffer.initialize(
-        n_chains=n_chains, rng_key=jax.random.PRNGKey(seed),
-        step_size=hmc_step_size, n_vars=n_vars)
+    M, mu0, std0, max0, term_blocks = build_feature_basis(
+        tn, n_vars, scales_np, seed=seed, _H=H,
+    )
+    M_j = jnp.asarray(M, jnp.float32)
+    mu0_j = jnp.asarray(mu0, jnp.float32)
+    r_dim = M.shape[1]
 
-    grad_fn = build_term_grad(energy_fn, tn)
-    # loss = Phi - entropy_reg * H, so the gradient picks up -entropy_reg * dH.
-    # Needed whenever the constraints stop pinning theta: a one-sided bound is
-    # flat inside its satisfied region, and a neural energy has many parameter
-    # settings per moment vector. Harmless (and unnecessary) for equality
-    # constraints on a linear energy, where the family is already pinned.
-    ent_grad_fn = build_entropy_grad(energy_fn) if entropy_reg else None
-    penalty_fn = jax.jit(lambda states: Phi(jnp.mean(H(states), axis=0),
-                                            states.shape[0]))
+    if sampler_factory is not None:
+        kernel = sampler_factory(tn, energy_fn, scales, n_vars)
+    elif sampler == "mixed":
+        kernel = make_mixed_kernel(energy_fn, is_binary)
+    elif sampler == "hmc":
+        kernel = make_hmc_kernel(
+            energy_fn, step_size=hmc_step_size, num_leapfrog=hmc_leapfrog,
+        )
+    else:
+        raise ValueError(f"unknown sampler {sampler!r}; expected 'mixed' or 'hmc'")
 
+    state = kernel.init(n_chains, n_vars, jax.random.PRNGKey(seed))
+
+    # Single-pass exact linear-family gradient, entropy gradient, basis & penalty:
+    # avoids redundant XLA compilations and reverse-mode AD through H(states).
+    phi_vg = jax.value_and_grad(lambda mm, n_eff: Phi(mm, n_eff))
+    ent_w = jnp.float32(entropy_reg) if entropy_reg else None
+
+    @jax.jit
+    def eval_batch_unweighted(theta_cur, states_cur):
+        h = H(states_cur)
+        n = states_cur.shape[0]
+        m = jnp.mean(h, axis=0)
+        pen, g_m = phi_vg(m, n)
+        hs = h / scales_j
+        hs_c = hs - jnp.mean(hs, axis=0, keepdims=True)
+        s = (h - m) @ g_m
+        if ent_w is not None:
+            e = hs @ theta_cur
+            s = s - ent_w * (e - jnp.mean(e))
+        g_th = -jnp.einsum("i,ij->j", s, hs_c) / n
+        g_z = M_j.T @ g_th
+        B = ((h - mu0_j) / scales_j) @ M_j
+        return g_z, B, pen
+
+    @jax.jit
+    def eval_batch_weighted(theta_cur, states_cur, lw):
+        h = H(states_cur)
+        w = jax.nn.softmax(lw)
+        m = jnp.einsum("i,ij->j", w, h)
+        n_eff = 1.0 / jnp.sum(w ** 2)
+        pen, g_m = phi_vg(m, n_eff)
+        hs = h / scales_j
+        hs_c = hs - jnp.einsum("i,ij->j", w, hs)[None, :]
+        s = (h - m) @ g_m
+        if ent_w is not None:
+            e = hs @ theta_cur
+            s = s - ent_w * (e - jnp.dot(w, e))
+        g_th = -jnp.einsum("i,i,ij->j", w, s, hs_c)
+        g_z = M_j.T @ g_th
+        B = ((h - mu0_j) / scales_j) @ M_j
+        return g_z, B, pen
+
+    penalty_fn = jax.jit(lambda st: Phi(jnp.mean(H(st), axis=0), st.shape[0]))
+
+    z = jnp.zeros(r_dim, jnp.float32)
     theta = jnp.zeros(n_params, jnp.float32)
-    # A constant lr leaves Adam oscillating around the optimum at this problem's
-    # curvature; cosine decay lets the final iterate settle. `lr` may also be a
-    # prebuilt optax schedule, in which case it is used as given.
-    sched = (optax.cosine_decay_schedule(float(lr), max(steps, 1))
-             if lr_decay and isinstance(lr, (int, float)) else lr)
-    opt = optax.adam(sched)
-    opt_state = opt.init(theta)
+    if callable(lr):
+        lr_schedule = lr
+    elif lr_decay:
+        lr_schedule = optax.cosine_decay_schedule(float(lr), max(steps, 1))
+    else:
+        lr_schedule = optax.constant_schedule(float(lr))
+    opt = optax.adam(lr_schedule, b1=b1, b2=b2)
+    opt_state = opt.init(z)
 
-    # burn the chains in under the (flat) initial energy before the first update
-    for _ in range(warmup):
-        buffer = advance_buffer(buffer, theta, 1, hmc_cfg, step_fn)
+    # Uniform init is already stationary at theta=0; never adapt step_size
+    # under zero energy (accept_rate=1 would inflate step_size by ~12x).
+    if sampler_factory is not None and warmup > 0:
+        for _ in range(warmup):
+            state = kernel.step(theta, state, 1, False)
 
-    history = {"iteration": [], "penalty": [], "accept_rate": [],
-               "step_size": [], "grad_norm": [], "runtime_sec": []}
+    history = {
+        "iteration": [],
+        "penalty": [],
+        "accept_rate": [],
+        "step_size": [],
+        "lr": [],
+        "grad_norm": [],
+        "update_norm": [],
+        "theta_norm": [],
+        "runtime_sec": [],
+    }
+    if track_theta:
+        history["theta_unscaled"] = []
+
+    is_hmc_like = (sampler == "hmc" and sampler_factory is None)
+    do_pool = bool(pool_sweeps and mcmc_steps > 1 and not is_hmc_like)
+    scale_track = np.ones(r_dim, dtype=np.float64)
+    corr_emas = [np.eye(len(blk), dtype=np.float64) for blk in term_blocks]
+    max_grad_norm = float(grad_clip) * float(np.sqrt(r_dim))
+    prev_unscaled = np.zeros(n_params, dtype=np.float64)
+
     for it in range(1, steps + 1):
         t0 = time.time()
-        buffer = advance_buffer(buffer, theta, mcmc_steps, hmc_cfg, step_fn)
-        g = grad_fn(theta, buffer.states)
-        if ent_grad_fn is not None:
-            g = g - entropy_reg * ent_grad_fn(theta, buffer.states)
-        g = jnp.clip(g, -grad_clip, grad_clip)
-        updates, opt_state = opt.update(g, opt_state, theta)
-        theta = optax.apply_updates(theta, updates)
+        if do_pool:
+            # Pool all mcmc_steps sweeps at fixed theta (~3x n_eff for conditional
+            # ratios & covariance without any stale-theta bias).
+            pooled = []
+            for _ in range(mcmc_steps):
+                state = kernel.step(theta, state, 1, True)
+                pooled.append(state.states)
+            batch_states = jnp.concatenate(pooled, axis=0)
+            log_w = None
+        else:
+            state = kernel.step(theta, state, mcmc_steps, True)
+            batch_states = state.states
+            log_w = getattr(state, "log_w", None)
+
+        lr_val = float(lr_schedule(it - 1))
+
+        # Low-acceptance thaw guard for continuous step-size HMC
+        if is_hmc_like and min_accept > 0.0 and state.accept_rate < min_accept:
+            state = kernel.step(theta, state, mcmc_steps, True)
+            cur_unscaled = np.asarray(theta, dtype=np.float64) / scales_np
+            pen_val = float(penalty_fn(state.states))
+            history["iteration"].append(it)
+            history["penalty"].append(pen_val)
+            history["accept_rate"].append(float(state.accept_rate))
+            history["step_size"].append(float(state.step_size))
+            history["lr"].append(lr_val)
+            history["grad_norm"].append(0.0)
+            history["update_norm"].append(0.0)
+            history["theta_norm"].append(float(np.linalg.norm(cur_unscaled)))
+            history["runtime_sec"].append(time.time() - t0)
+            if track_theta:
+                history["theta_unscaled"].append(cur_unscaled.copy())
+            continue
+
+        if log_w is None:
+            g_z_j, B_j, pen_j = eval_batch_unweighted(theta, batch_states)
+        else:
+            g_z_j, B_j, pen_j = eval_batch_weighted(theta, batch_states, log_w)
+        g_z = np.asarray(g_z_j, dtype=np.float64)
+        pen_val = float(pen_j)
+
+        # Support-contraction diagonal metric: accelerate coordinates whose
+        # ENTIRE support (both std and max deviation) genuinely contracted
+        # relative to uniform (e.g. tight equations r^2), while keeping rare
+        # binaries/tails at unit scale (1.0) so they never destabilize.
+        B = np.asarray(B_j, dtype=np.float64)
+        if log_w is not None:
+            lw_np = np.asarray(log_w, dtype=np.float64)
+            lw_np -= lw_np.max()
+            w_np = np.exp(lw_np)
+            w_np /= w_np.sum()
+            Bc = B - (w_np @ B)[None, :]
+            std_b = np.sqrt(np.maximum(w_np @ (Bc ** 2), 0.0))
+        else:
+            w_np = None
+            Bc = B - B.mean(axis=0, keepdims=True)
+            std_b = np.std(Bc, axis=0)
+
+        std_r = std_b / std0
+        max_r = np.max(np.abs(Bc), axis=0) / max0
+        ratio = np.where(std_r > 1e-6, np.minimum(np.maximum(std_r, max_r), 1.0), 1.0)
+        scale_track = 0.8 * scale_track + 0.2 * ratio
+        inv_scale = np.minimum(1.0 / np.maximum(scale_track, 1e-3), 1000.0)
+
+        g_s = g_z * inv_scale
+
+        # O(r) per-term live correlation whitening (<=5x5 symmetric blocks):
+        # dynamically re-orthogonalizes moving curved valleys like [val*c, val^2*c]
+        # while strictly guaranteeing descent g^T(-dz) > 0 and zero cross-term noise.
+        W_blocks: list[tuple[list[int], np.ndarray]] = []
+        g_w = g_s.copy()
+        for bi, blk in enumerate(term_blocks):
+            sub = Bc[:, blk]
+            sd = std_b[blk]
+            if np.any(sd < 1e-6):
+                continue
+            sn = sub / sd[None, :]
+            R_cur = ((sn * w_np[:, None]).T @ sn) if w_np is not None else ((sn.T @ sn) / sn.shape[0])
+            R_ema = 0.8 * corr_emas[bi] + 0.2 * (0.5 * (R_cur + R_cur.T))
+            corr_emas[bi] = R_ema
+            R_reg = 0.85 * R_ema + 0.15 * np.eye(len(blk))
+            ev, vec = np.linalg.eigh(R_reg)
+            inv_sq = 1.0 / np.sqrt(np.maximum(ev, 0.05))
+            W_t = (vec * inv_sq[None, :]) @ vec.T
+            W_blocks.append((blk, W_t))
+            g_w[blk] = W_t @ g_s[blk]
+
+        gnorm = float(np.linalg.norm(g_w))
+        if gnorm > max_grad_norm:
+            g_w = g_w * (max_grad_norm / gnorm)
+
+        updates, opt_state = opt.update(jnp.asarray(g_w, jnp.float32), opt_state, z)
+        u_w = np.asarray(updates, dtype=np.float64)
+        u_s = u_w.copy()
+        for blk, W_t in W_blocks:
+            u_s[blk] = W_t @ u_w[blk]
+        dz = u_s * inv_scale
+
+        if max_delta_e > 0.0:
+            dE = Bc @ dz
+            dE_rms = float(np.sqrt(np.maximum(w_np @ (dE ** 2), 0.0))) if w_np is not None else float(np.std(dE))
+            # Scale global RMS trust cap by sqrt(D / 10) for local single-site
+            # samplers (mixed) so independent sectors aren't throttled by 1/sqrt(D),
+            # while keeping HMC's global Jarzynski SMC cap fixed at max_delta_e
+            # so global importance-weight ESS stays healthy at high D.
+            eff_cap = (
+                max_delta_e
+                if is_hmc_like
+                else max_delta_e * float(np.sqrt(max(n_vars / 10.0, 1.0)))
+            )
+            if dE_rms > eff_cap:
+                dz = dz * (eff_cap / dE_rms)
+        z = optax.apply_updates(z, jnp.asarray(dz, jnp.float32))
+        theta = M_j @ z
+
+        cur_unscaled = np.asarray(theta, dtype=np.float64) / scales_np
+        upd_norm = float(np.linalg.norm(cur_unscaled - prev_unscaled))
+        prev_unscaled = cur_unscaled
 
         history["iteration"].append(it)
-        history["penalty"].append(float(penalty_fn(buffer.states)))
-        history["accept_rate"].append(float(buffer.accept_rate))
-        history["step_size"].append(float(buffer.step_size))
-        history["grad_norm"].append(float(jnp.linalg.norm(g)))
+        history["penalty"].append(pen_val)
+        history["accept_rate"].append(float(state.accept_rate))
+        history["step_size"].append(float(state.step_size))
+        history["lr"].append(lr_val)
+        history["grad_norm"].append(gnorm)
+        history["update_norm"].append(upd_norm)
+        history["theta_norm"].append(float(np.linalg.norm(cur_unscaled)))
         history["runtime_sec"].append(time.time() - t0)
+        if track_theta:
+            history["theta_unscaled"].append(cur_unscaled.copy())
+
         if verbose and it % 50 == 0:
-            print(f"[fit_terms] iter {it:4d}  penalty={history['penalty'][-1]:.6f}  "
-                  f"accept={buffer.accept_rate:.3f}  |g|={history['grad_norm'][-1]:.4f}")
+            print(
+                f"[fit_terms] iter {it:4d}  penalty={pen_val:.6f}  "
+                f"accept={state.accept_rate:.3f}  ss={state.step_size:.4f}  "
+                f"lr={lr_val:.4f}  |g|={gnorm:.4f}"
+            )
 
     def sample(n: int, *, n_warmup: int = 200, thin: int = 3, seed: int = seed + 1):
-        """Draw ``n`` samples in ORIGINAL units from the fitted energy."""
-        buf = PersistentBuffer.initialize(
-            n_chains=n_chains, rng_key=jax.random.PRNGKey(seed),
-            step_size=float(buffer.step_size), n_vars=n_vars)
-        for _ in range(n_warmup):
-            buf = advance_buffer(buf, theta, 1, hmc_cfg, step_fn)
+        """Draw ``n`` samples in ORIGINAL units from the fitted energy.
+
+        Adaptation runs during ``n_warmup`` and is frozen during draw
+        collection so samples come from a stationary kernel.
+        """
+        s = kernel.init(n_chains, n_vars, jax.random.PRNGKey(seed))
+        if kernel.warmup is not None:
+            s = kernel.warmup(theta, s, n_warmup)
+        else:
+            for _ in range(n_warmup):
+                s = kernel.step(theta, s, 1, True)
         out = []
         while sum(len(o) for o in out) < n:
-            buf = advance_buffer(buf, theta, thin, hmc_cfg, step_fn)
-            out.append(np.asarray(buf.states))
+            s = kernel.step(theta, s, thin, False)
+            out.append(np.asarray(s.states))
         u = np.concatenate(out, axis=0)[:n]
         return lower + span * u
 
-    # Effective sample size behind each conditional term. Every conditional
-    # kind puts the condition statistic `c` at local index 1 (see
-    # constraint_terms.build_term), so n_eff = n_chains * E[c]. The Jensen
-    # bias of a ratio phi scales like 1/n_eff, and it is silent: measured on
-    # P(x>.5 | rain AND hol)=0.9 with P(cond) ~ 0.2, at 256 chains the fit
-    # collapses the slice to 0.014 (flow reference 0.207) and gets *worse*
-    # with more steps. Chains, not steps, are the lever:
-    #     256 -> 0.014   1024 -> 0.103   4096 -> 0.175   16384 -> 0.184
-    # Treat n_eff below ~200 as untrustworthy rather than as a misfit.
-    final_m = np.asarray(jnp.mean(H(buffer.states), axis=0))
+    final_m = np.asarray(jnp.mean(H(state.states), axis=0))
     n_eff, off = [], 0
     for t in tn:
         if t.kind.startswith("cond_"):
@@ -315,32 +545,25 @@ def fit_terms(
         "terms": tn,
         "conditional_n_eff": n_eff,
         "energy_fn": energy_fn,
-        "states": np.asarray(buffer.states),
+        "states": np.asarray(state.states),
         "sample": sample,
         "history": history,
         "skipped": skipped,
         "n_params": n_params,
+        "basis_rank": r_dim,
         "builder": b,
         "kinds": [t.kind for t in tn],
         "feature_scales": np.asarray(scales),
+        "theta_unscaled": np.asarray(theta, dtype=np.float64) / scales_np,
         "entropy_reg": float(entropy_reg),
+        "sampler": sampler if sampler_factory is None else "custom",
     }
     return theta, info
 
 
 # ---------------------------------------------------------------------------
 def constraint_report(info: dict, n_samples: int = 50_000, seed: int = 0):
-    """Per-estimate fit check for a :func:`fit_terms` result.
-
-    Shares its implementation with the flow builder's
-    :meth:`~calibrated_response.maxent_sampler.distribution_builder.DistributionBuilder.constraint_report`
-    -- both call ``evaluate_report_rows`` on an ``(N, D)`` matrix of
-    original-unit draws -- so a row means the same thing whichever backend
-    produced it, and the two are directly comparable on the same estimates.
-
-    ``credence`` is always None here: robust gates are refused by
-    :func:`compile_estimates`.
-    """
+    """Per-estimate fit check for a :func:`fit_terms` result."""
     from calibrated_response.maxent_sampler.distribution_builder import (
         evaluate_report_rows,
     )

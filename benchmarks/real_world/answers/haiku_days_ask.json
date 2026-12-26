@@ -1,0 +1,52 @@
+{
+  "part2": [
+    {
+      "case": 1,
+      "predictions": {
+        "SPY_up": 0.55, "QQQ_up": 0.4, "EEM_up": 0.6, "GLD_up": 0.45, "UNG_up": 0.45, "UUP_up": 0.4, "IBIT_up": 0.45, "XLE_up": 0.35, "XLU_up": 0.45, "XLV_up": 0.5, "XLP_up": 0.45, "ITB_up": 0.55, "GDX_up": 0.55, "NVDA_up": 0.4, "GOOGL_up": 0.5, "META_up": 0.5, "AMD_up": 0.35, "XOM_up": 0.35, "LLY_up": 0.5, "UNH_up": 0.5, "BA_up": 0.5, "WMT_up": 0.5, "COST_up": 0.5, "KO_up": 0.45, "DAL_up": 0.45, "VIX_up": 0.35, "SPY_rise1": 0.2, "QQQ_rise1p5": 0.12, "NVDA_rise2": 0.12, "NVDA_fall2": 0.2, "IBIT_rise3": 0.12, "USO_rise2": 0.05, "GLD_rise1": 0.12, "TLT_rise0p7": 0.2
+      }
+    },
+    {
+      "case": 2,
+      "predictions": {
+        "SPY_up": 0.4, "QQQ_up": 0.38, "VGK_up": 0.4, "EWJ_up": 0.4, "FXI_up": 0.4, "HYG_up": 0.4, "GLD_up": 0.4, "IBIT_up": 0.4, "XLF_up": 0.45, "XLV_up": 0.5, "XLP_up": 0.45, "SMH_up": 0.4, "KRE_up": 0.4, "NVDA_up": 0.4, "MSFT_up": 0.45, "META_up": 0.45, "TSLA_up": 0.45, "INTC_up": 0.45, "NFLX_up": 0.45, "JPM_up": 0.45, "XOM_up": 0.5, "KO_up": 0.45, "DAL_up": 0.4, "PLTR_up": 0.4, "VIX_up": 0.6, "SPY_rise1": 0.1, "NVDA_rise2": 0.15, "TSLA_rise3": 0.12, "USO_fall2": 0.2
+      }
+    },
+    {
+      "case": 3,
+      "predictions": {
+        "QQQ_up": 0.85, "IWM_up": 0.75, "EWJ_up": 0.5, "TLT_up": 0.35, "HYG_up": 0.7, "USO_up": 0.5, "XLU_up": 0.5, "XLP_up": 0.45, "ITB_up": 0.7, "NVDA_up": 0.75, "GOOGL_up": 0.75, "META_up": 0.7, "TSLA_up": 0.55, "XOM_up": 0.5, "LLY_up": 0.55, "KO_up": 0.5, "COIN_up": 0.7, "PLTR_up": 0.65, "QQQ_rise1p5": 0.5, "USO_rise2": 0.1, "USO_fall2": 0.15, "SMH_fall2": 0.05, "VIX_rise7": 0.03
+      }
+    },
+    {
+      "case": 4,
+      "predictions": {
+        "EWJ_up": 0.45, "TLT_up": 0.95, "HYG_up": 0.4, "SLV_up": 0.5, "USO_up": 0.8, "UNG_up": 0.5, "IBIT_up": 0.5, "XLV_up": 0.5, "KRE_up": 0.4, "ITB_up": 0.4, "GDX_up": 0.5, "AAPL_up": 0.4, "MSFT_up": 0.4, "GOOGL_up": 0.4, "AMZN_up": 0.4, "META_up": 0.4, "TSLA_up": 0.4, "AMD_up": 0.4, "NFLX_up": 0.4, "BA_up": 0.45, "WMT_up": 0.45, "COST_up": 0.45, "KO_up": 0.5, "DAL_up": 0.4, "VIX_up": 0.7, "QQQ_rise1p5": 0.03, "NVDA_fall2": 0.2, "TSLA_rise3": 0.1, "USO_fall2": 0.05, "VIX_rise7": 0.4
+      }
+    },
+    {
+      "case": 5,
+      "predictions": {
+        "EEM_up": 0.3, "VGK_up": 0.3, "FXI_up": 0.4, "TLT_up": 0.5, "GLD_up": 0.5, "SLV_up": 0.45, "USO_up": 0.3, "UUP_up": 0.6, "IBIT_up": 0.3, "XLU_up": 0.5, "SMH_up": 0.25, "KRE_up": 0.25, "ITB_up": 0.25, "GDX_up": 0.45, "NVDA_up": 0.25, "AAPL_up": 0.25, "MSFT_up": 0.25, "GOOGL_up": 0.25, "AMZN_up": 0.25, "META_up": 0.25, "AMD_up": 0.2, "INTC_up": 0.25, "JPM_up": 0.25, "XOM_up": 0.35, "BA_up": 0.35, "KO_up": 0.35, "DAL_up": 0.25, "COIN_up": 0.25, "PLTR_up": 0.25, "VIX_up": 0.7, "SPY_rise1": 0.05, "SPY_fall1": 0.4, "NVDA_fall2": 0.2, "TSLA_rise3": 0.1, "USO_fall2": 0.2, "GLD_rise1": 0.12, "TLT_rise0p7": 0.15
+      }
+    },
+    {
+      "case": 6,
+      "predictions": {
+        "SPY_up": 0.85, "VGK_up": 0.6, "FXI_up": 0.6, "TLT_up": 0.4, "SLV_up": 0.6, "UNG_up": 0.5, "IBIT_up": 0.6, "XLF_up": 0.7, "XLV_up": 0.5, "XLP_up": 0.4, "SMH_up": 0.75, "AAPL_up": 0.7, "MSFT_up": 0.75, "AMZN_up": 0.75, "TSLA_up": 0.6, "AMD_up": 0.7, "JPM_up": 0.7, "XOM_up": 0.5, "UNH_up": 0.5, "WMT_up": 0.45, "COST_up": 0.45, "DAL_up": 0.6, "SPY_rise1": 0.45, "SPY_fall1": 0.05, "NVDA_rise2": 0.35, "IBIT_rise3": 0.2, "GLD_rise1": 0.08, "SMH_fall2": 0.06
+      }
+    },
+    {
+      "case": 7,
+      "predictions": {
+        "SPY_up": 0.7, "QQQ_up": 0.7, "IWM_up": 0.6, "EWJ_up": 0.65, "HYG_up": 0.55, "SLV_up": 0.45, "IBIT_up": 0.55, "XLE_up": 0.55, "XLF_up": 0.6, "XLU_up": 0.4, "XLV_up": 0.5, "SMH_up": 0.65, "AAPL_up": 0.6, "META_up": 0.65, "JPM_up": 0.6, "XOM_up": 0.5, "LLY_up": 0.5, "BA_up": 0.55, "WMT_up": 0.5, "COST_up": 0.5, "KO_up": 0.45, "COIN_up": 0.6, "VIX_up": 0.3, "SPY_fall1": 0.05, "QQQ_rise1p5": 0.3, "NVDA_rise2": 0.2, "TSLA_rise3": 0.1, "IBIT_rise3": 0.15, "VIX_rise7": 0.05
+      }
+    },
+    {
+      "case": 8,
+      "predictions": {
+        "FXI_up": 0.5, "GLD_up": 0.5, "UUP_up": 0.5, "XLE_up": 0.6, "XLU_up": 0.5, "XLP_up": 0.5, "MSFT_up": 0.35, "META_up": 0.35, "INTC_up": 0.35, "XOM_up": 0.6, "LLY_up": 0.5, "WMT_up": 0.5, "KO_up": 0.5, "DAL_up": 0.4, "COIN_up": 0.35, "SPY_rise1": 0.05, "SPY_fall1": 0.3, "QQQ_rise1p5": 0.03, "NVDA_rise2": 0.1, "IBIT_rise3": 0.1, "USO_rise2": 0.2, "USO_fall2": 0.2, "GLD_rise1": 0.1, "TLT_rise0p7": 0.15, "SMH_fall2": 0.3, "VIX_rise7": 0.3
+      }
+    }
+  ]
+}

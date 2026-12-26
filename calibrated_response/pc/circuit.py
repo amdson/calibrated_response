@@ -52,11 +52,11 @@ class VarSpec:
 class Circuit:
     """A static tensorized SPN over a fixed set of variables."""
 
-    def __init__(self, var_specs: Sequence[VarSpec], C=16, K=4, R=8, seed=0):
+    def __init__(self, var_specs: Sequence[VarSpec], C=16, K=4, R=8, seed=0, orders=None):
         self.var_specs = list(var_specs)
         self.n_vars = len(var_specs)
         self.C, self.K, self.R = C, K, R
-        self.rg = build_region_graph(self.n_vars, C, K, R, seed=seed)
+        self.rg = build_region_graph(self.n_vars, C, K, R, seed=seed, orders=orders)
 
         # ---- split leaf regions by variable type ----
         leaf_var = self.rg.leaf_var

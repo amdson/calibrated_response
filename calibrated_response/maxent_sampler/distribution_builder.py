@@ -699,7 +699,7 @@ class DistributionBuilder:
     # fit
     # ======================================================================
     def fit(self, steps: int = 3000, lr: float = 1e-3, n_samples: int = 2048,
-            entropy_reg: float = 1.0, seed: int = 0, anneal_phases: int = 8,
+            entropy_reg: float = 1.0, seed: int = 0, anneal_phases: int = 8, verbose=False, 
             **kw):
         """Fit the flow by soft-constrained maxent (Adam, fresh latents per step).
 
@@ -745,7 +745,7 @@ class DistributionBuilder:
             ref_mask=[0.0 if b else 1.0 for b in self.is_binary],
             beta_schedule=beta_schedule)
         self.params, self.history = self.model.optimize(
-            loss, steps=steps, lr=lr, seed=seed, **kw)
+            loss, steps=steps, lr=lr, seed=seed, verbose=verbose, **kw)
         return self.params, self.history
 
     def _require_fit(self):

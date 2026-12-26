@@ -150,12 +150,21 @@ class EnergyModel:
             Samples in [0, 1]^D.
         """
         ss = step_size or self.hmc_config.step_size
-        hmc_cfg = HMCConfig(
+        hmc_cfg_warmup = HMCConfig(
             step_size=ss,
             num_leapfrog_steps=self.hmc_config.num_leapfrog_steps,
             target_accept_rate=self.hmc_config.target_accept_rate,
             adapt_step_size=self.hmc_config.adapt_step_size,
             adapt_rate=self.hmc_config.adapt_rate,
+        )
+        # Freeze step-size adaptation after warmup so post-warmup draws are
+        # strictly stationary (exact detailed balance at any n_chains).
+        hmc_cfg_draw = HMCConfig(
+            step_size=ss,
+            num_leapfrog_steps=self.hmc_config.num_leapfrog_steps,
+            target_accept_rate=self.hmc_config.target_accept_rate,
+            adapt_step_size=False,
+            adapt_rate=0.0,
         )
 
         rng = jax.random.PRNGKey(seed)
@@ -170,16 +179,16 @@ class EnergyModel:
         for _ in range(n_warmup):
             buffer = advance_buffer(
                 buffer, self.theta, n_steps=1,
-                hmc_config=hmc_cfg, step_fn=self._hmc_step_fn,
+                hmc_config=hmc_cfg_warmup, step_fn=self._hmc_step_fn,
             )
 
-        # Collect draws
+        # Collect draws (frozen kernel)
         n_draws = max(1, (n_samples + n_chains - 1) // n_chains)
         all_states = []
         for _ in range(n_draws):
             buffer = advance_buffer(
                 buffer, self.theta, n_steps=n_steps_per_draw,
-                hmc_config=hmc_cfg, step_fn=self._hmc_step_fn,
+                hmc_config=hmc_cfg_draw, step_fn=self._hmc_step_fn,
             )
             all_states.append(np.asarray(buffer.states))
 

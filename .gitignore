@@ -11,3 +11,7 @@ config.yaml
 # keeps stale rows). Keep only per-run manifests and summaries.
 metaculus/runs/**/*.json
 !metaculus/runs/**/manifest.json
+
+# downloaded survey/market data caches (regenerable)
+benchmarks/real_world/cache/
+benchmarks/results/market_world_cache/

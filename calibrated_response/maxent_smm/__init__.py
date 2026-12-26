@@ -1,4 +1,4 @@
-"""Scalable Maximum Entropy solver using continuous HMC with persistent chains."""
+"""Scalable Maximum Entropy solver using energy-based MCMC with persistent chains."""
 
 from calibrated_response.maxent_smm.features import (
     FeatureSpec,
@@ -10,7 +10,16 @@ from calibrated_response.maxent_smm.features import (
     compile_feature,
     compile_feature_vector,
 )
-from calibrated_response.maxent_smm.mcmc import HMCConfig, PersistentBuffer
+from calibrated_response.maxent_smm.mcmc import (
+    HMCConfig,
+    PersistentBuffer,
+    SamplerKernel,
+    make_hmc_kernel,
+)
+from calibrated_response.maxent_smm.mixed_mcmc import (
+    MixedBuffer,
+    make_mixed_kernel,
+)
 from calibrated_response.maxent_smm.maxent_solver import JAXSolverConfig, MaxEntSolver
 from calibrated_response.maxent_smm.distribution_builder import DistributionBuilder
 from calibrated_response.maxent_smm.normalizer import ContinuousDomainNormalizer
@@ -22,6 +31,10 @@ __all__ = [
     "JAXSolverConfig",
     "HMCConfig",
     "PersistentBuffer",
+    "MixedBuffer",
+    "SamplerKernel",
+    "make_hmc_kernel",
+    "make_mixed_kernel",
     "ContinuousDomainNormalizer",
     "FeatureSpec",
     "MomentFeature",

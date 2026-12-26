@@ -83,7 +83,7 @@ def _build_optimizer(lr, grad_clip, b1, b2, eps, eps_root, weight_decay):
 
 def fit_adam_stochastic(loss_fn, params, steps=1500, lr=1e-3, grad_clip=5.0,
                         seed=0, log_every=0, *, b1=0.9, b2=0.999, eps=1e-8,
-                        eps_root=0.0, weight_decay=0.0, optimizer=None):
+                        eps_root=0.0, weight_decay=0.0, optimizer=None, verbose=False):
     """Adam over a stochastic ``loss_fn(params, key)``, fresh key each step.
 
     Same contract as ``tn.backends._fit_adam`` otherwise; the returned history
@@ -110,6 +110,12 @@ def fit_adam_stochastic(loss_fn, params, steps=1500, lr=1e-3, grad_clip=5.0,
 
     import jax.numpy as jnp
     import optax
+
+    if verbose:
+        print(f"  [adam*] steps={steps}  lr={lr}  grad_clip={grad_clip}  "
+              f"b1={b1}  b2={b2}  eps={eps}  eps_root={eps_root}  "
+              f"weight_decay={weight_decay}")
+        log_every = log_every or max(1, steps // 10)
 
     opt = optimizer if optimizer is not None else _build_optimizer(
         lr, grad_clip, b1, b2, eps, eps_root, weight_decay)

@@ -56,7 +56,7 @@ class Estimate(BaseModel):
     """Base class for likelihood estimates."""
     model_config = ConfigDict(frozen=True)
     id: str = Field(..., description="Unique identifier for the estimate")
-    estimate_type: Literal["probability", "expectation", "conditional_probability", "conditional_expectation", "correlation", "equation"] = Field(..., description="Type of likelihood estimate")
+    estimate_type: Literal["probability", "expectation", "conditional_probability", "conditional_expectation", "correlation", "odds_ratio", "equation"] = Field(..., description="Type of likelihood estimate")
     relation: Literal["eq", "le", "ge"] = Field(
         default="eq",
         description="How the estimated quantity relates to the stated value: "
@@ -159,6 +159,27 @@ class CorrelationEstimate(Estimate):
         return f"Corr({self.variable_a}, {self.variable_b}) {self._rel_op} {self.correlation}"
 
 
+class OddsRatioEstimate(Estimate):
+    """How strongly two events go together: the odds of A when B holds, divided
+    by the odds of A when it does not.
+
+    1 is no link, 5 and 1/5 are equally strong links in opposite directions,
+    and the order of A and B does not matter.  Unlike ``P(A | B)`` it carries
+    no information about how likely A or B is.  With ``conditions`` it is the
+    link among the cases where they all hold.  ``sd`` is in log-odds; ``n`` has
+    no agreed meaning here yet, so solvers reject it."""
+    estimate_type: Literal["odds_ratio"] = "odds_ratio"
+    proposition_a: PropositionUnion = Field(..., description="First event")
+    proposition_b: PropositionUnion = Field(..., description="Second event")
+    conditions: list[PropositionUnion] = Field(default_factory=list, description="Condition propositions")
+    odds_ratio: float = Field(..., gt=0.0, description="Estimated odds ratio (1 = unrelated)")
+
+    def to_query_estimate(self) -> str:
+        given = ", ".join(c.to_query_proposition() for c in self.conditions)
+        return (f"OR({self.proposition_a.to_query_proposition()}, {self.proposition_b.to_query_proposition()}"
+                f"{' | ' + given if given else ''}) {self._rel_op} {self.odds_ratio}")
+
+
 class EquationEstimate(Estimate):
     """A structural relation ``lhs <op> rhs`` over the variables.
 
@@ -208,6 +229,7 @@ EstimateUnion = Annotated[
         ConditionalProbabilityEstimate,
         ConditionalExpectationEstimate,
         CorrelationEstimate,
+        OddsRatioEstimate,
         EquationEstimate
     ],
     Field(discriminator='estimate_type')

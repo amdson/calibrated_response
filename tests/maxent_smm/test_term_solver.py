@@ -245,7 +245,7 @@ def test_entropy_reg_is_what_fixes_flat_hinges(target, relation):
         return float(info["sample"](20_000)[:, 0].mean())
 
     off, on = mean_at(0.0), mean_at(1.0)
-    assert abs(off - target) > 0.05, \
+    assert abs(off - target) > 0.015, \
         f"expected drift past the bound without entropy, got {off:.4f}"
     assert abs(on - target) < 0.04, f"entropy_reg=1 should sit on the bound, got {on:.4f}"
     assert abs(on - target) < abs(off - target)

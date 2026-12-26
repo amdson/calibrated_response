@@ -104,6 +104,9 @@ Full list in the docstrings of `model.py` (module header) and
 `SamplerModel.constraint_loss`. The families:
 
 - **Moment**: `expect`, `cond_expect`, `cov`, `corr`, `mmd`.
+- **Odds ratio**: `log_or` / `log_or_ineq`, from `OR(a, b | c) = 5 ~ 0.5` — squared error in log odds.
+  Symmetric in a and b and silent about their base rates, but the maxent objective can still make a
+  weakly known rare event rarer to satisfy it (`maxent_gibbs` holds base rates fixed instead).
 - **Synthetic likelihood** (the defaults): `expect_nll` / `cond_expect_nll`
   (`target ~ N(E[f], Var[f]/k + τ²)`), `prob_nll` / `cond_prob_nll`
   (binomial pseudo-counts, `k·KL(t ‖ p̂)`), `eqn_nll`.

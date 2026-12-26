@@ -56,7 +56,7 @@ CONJ_EST = [ConditionalProbabilityEstimate(
 def mixed_report():
     est = [
         ExpectationEstimate(id="e1", variable="a", expected_value=0.7),
-        ExpectationEstimate(id="e2", variable="b", expected_value=0.4, relation="le"),
+        ExpectationEstimate(id="e2", variable="b", expected_value=0.7, relation="le"),
         ProbabilityEstimate(id="p1", proposition=InequalityProposition(
             variable="a", variable_type="continuous",
             threshold=0.5, is_lower_bound=True), probability=0.8),

@@ -357,6 +357,24 @@ def build_term(cst) -> ConstraintTerm:
             _stack(f, g, lambda x: f(x) * g(x),
                    lambda x: f(x) ** 2, lambda x: g(x) ** 2), phi, 5, kind)
 
+    if kind in ("log_or", "log_or_ineq"):
+        # log odds ratio of events f and g, optionally among samples where cond holds
+        f, g, tg, w = cst[1], cst[2], cst[3], cst[4]
+        d = cst[5] if kind == "log_or_ineq" else None
+        extra = cst[6:] if d else cst[5:]
+        cond = extra[0] if extra and extra[0] is not None else None
+
+        def phi(m, n):
+            c = m[3] if cond is not None else 1.0
+            cells = jnp.maximum(jnp.stack([m[0], m[1] - m[0], m[2] - m[0], c - m[1] - m[2] + m[0]]), 0.0) + 0.5 / n
+            r = jnp.log(cells[0]) + jnp.log(cells[3]) - jnp.log(cells[1]) - jnp.log(cells[2]) - tg
+            # Not corrected for sampling noise: a "- variance" term rewards emptying rare cells,
+            # and with small batches the fit collapses onto that.
+            return w * (_hinge_pen(r, d) if d is not None else r ** 2)
+        on = (lambda x: 1.0) if cond is None else cond
+        cols = [lambda x: f(x) * g(x) * on(x), lambda x: f(x) * on(x), lambda x: g(x) * on(x)]
+        return ConstraintTerm(_stack(*cols, *([cond] if cond is not None else [])), phi, 3 + (cond is not None), kind)
+
     # ---- equations ------------------------------------------------------
     if kind == "eqn_det":
         r, w = cst[1], cst[2]

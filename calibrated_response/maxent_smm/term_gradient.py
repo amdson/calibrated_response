@@ -79,52 +79,43 @@ def stack_terms(terms: Sequence) -> tuple[Callable, Callable]:
 
 
 def build_term_surrogate(energy_fn: Callable, terms: Sequence) -> Callable:
-    """``surrogate(theta, states, beta_t=None)`` whose theta-gradient is
-    ``grad_theta sum_t phi_t(m_t)`` under the score-function identity.
+    """``surrogate(theta, states, beta_t=None, log_w=None)`` whose theta-gradient
+    is ``grad_theta sum_t phi_t(m_t)`` under the score-function identity.
 
     Mirrors ``MaxEntSolver.compile_grad``'s ``smm_potential``: the statistics
     and ``g`` come from ``states`` (constants w.r.t. theta), so only the energy
     term carries a gradient, and centring both factors gives the covariance.
-
-    Parameters
-    ----------
-    energy_fn : callable ``(theta, x) -> scalar``
-        Per-sample energy, the same one the solver's HMC kernel uses.
-    terms : sequence of ConstraintTerm
-        The compiled constraint grammar.
+    When ``log_w`` (shape ``(C,)``) is provided, expectations and covariances
+    are importance-weighted via ``softmax(log_w)``.
     """
     H, Phi = stack_terms(terms)
 
-    def surrogate(theta, states, beta_t=None):
+    def surrogate(theta, states, beta_t=None, log_w=None):
         n = states.shape[0]
         h = H(states)                                    # (C, J)
-        m = jnp.mean(h, axis=0)                          # (J,)
-        # dphi/dm at the batch moments; constant in theta, but stop_gradient
-        # states that explicitly rather than relying on it.
-        #
-        # `m` and the covariance must refer to the SAME distribution: g is the
-        # chain-rule factor at the current theta, and pairing a stale g with a
-        # current-batch covariance does not estimate grad Phi(m(theta)) at all.
-        # A moment EMA was tried here as variance reduction and is unsound for
-        # exactly that reason -- measured on a correlation fit it inverted the
-        # early gradient (penalty rising 6.7 -> 9.1 with |grad| growing 0.23 ->
-        # 4.96, theta diverging) on 2 of 3 seeds, while ema=0 converged by step
-        # 50. The right lever for the finite-sample bias is more chains; see
-        # term_solver.fit_terms.
+        if log_w is None:
+            m = jnp.mean(h, axis=0)                      # (J,)
+            g = jax.lax.stop_gradient(
+                jax.grad(lambda mm: Phi(mm, n, beta_t))(m))  # (J,)
+            centred = h - m                              # (C, J)
+            e = jax.vmap(energy_fn, in_axes=(None, 0))(theta, states)   # (C,)
+            return -jnp.einsum('j,ij,i->', g, centred, e - e.mean()) / n
+
+        w = jax.nn.softmax(log_w)                        # (C,)
+        m = jnp.einsum('i,ij->j', w, h)                  # (J,)
+        n_eff = 1.0 / jnp.sum(w ** 2)
         g = jax.lax.stop_gradient(
-            jax.grad(lambda mm: Phi(mm, n, beta_t))(m))  # (J,)
-        # Centring both factors is redundant for correctness -- with same-batch
-        # means E[(h-m)(e-e_bar)] == E[h(e-e_bar)] == E[(h-m)e] exactly -- but
-        # it is the lower-variance form, and matches smm_potential.
-        centred = h - m                                  # (C, J)
-        e = jax.vmap(energy_fn, in_axes=(None, 0))(theta, states)   # (C,)
-        return -jnp.einsum('j,ij,i->', g, centred, e - e.mean()) / n
+            jax.grad(lambda mm: Phi(mm, n_eff, beta_t))(m))
+        centred = h - m
+        e = jax.vmap(energy_fn, in_axes=(None, 0))(theta, states)
+        e_bar = jnp.dot(w, e)
+        return -jnp.einsum('i,j,ij,i->', w, g, centred, e - e_bar)
 
     return surrogate
 
 
 def build_term_grad(energy_fn: Callable, terms: Sequence) -> Callable:
-    """JIT-compiled ``grad_fn(theta, states, beta_t=None) -> (n_params,)``."""
+    """JIT-compiled ``grad_fn(theta, states, beta_t=None, log_w=None) -> (n_params,)``."""
     surrogate = build_term_surrogate(energy_fn, terms)
     return jax.jit(jax.grad(surrogate, argnums=0))
 
@@ -147,7 +138,7 @@ def penalty(terms: Sequence, states, beta_t=None) -> jnp.ndarray:
 # entropy
 # ---------------------------------------------------------------------------
 def build_entropy_grad_surrogate(energy_fn: Callable) -> Callable:
-    """``surrogate(theta, states)`` whose theta-gradient is ``grad_theta H``.
+    """``surrogate(theta, states, log_w=None)`` whose theta-gradient is ``grad_theta H``.
 
     The entropy of an energy model is ``H = E_p[E_theta] + log Z``, and log Z
     is intractable -- but its *gradient* is not::
@@ -158,33 +149,18 @@ def build_entropy_grad_surrogate(energy_fn: Callable) -> Callable:
 
     which is the same covariance estimator the constraint gradient uses, with
     the statistic being the energy itself.  The derivation nowhere assumes
-    ``E`` is linear in ``theta``, so this holds for a neural energy too
-    (verified against quadrature for both, to ~3e-4 relative).
-
-    **Why this matters.** A linear energy over fixed features is a minimal
-    exponential family: exactly one ``theta`` realises a given set of moments,
-    so equality constraints pin the fit and it is maxent with no entropy term.
-    Neither condition is general. A neural energy has many parameterisations
-    realising the same moments, and a one-sided constraint leaves ``phi``
-    identically flat over a region of ``theta`` -- in both cases the objective
-    stops determining the answer and the fit drifts to wherever its trajectory
-    lands. An explicit entropy term is what breaks the tie, exactly as
-    ``entropy_reg`` does for the flow.
-
-    Only the entropy VALUE stays out of reach (that genuinely needs log Z, so
-    an ``entropy()`` readout still wants AIS or thermodynamic integration).
-    The gradient -- the thing fitting actually needs -- is free.
-
-    The surrogate is ``-(1/N) sum_i sg(E_i - E_bar) * E_i``: differentiating
-    hits only the un-stopped factor, and the centred weights make the missing
-    ``mean(grad E)`` term vanish, so the result is exactly the covariance.
+    ``E`` is linear in ``theta``, so this holds for a neural energy too.
     """
-    def surrogate(theta, states):
+    def surrogate(theta, states, log_w=None):
         e = jax.vmap(energy_fn, in_axes=(None, 0))(theta, states)   # (C,)
-        return -jnp.mean(jax.lax.stop_gradient(e - e.mean()) * e)
+        if log_w is None:
+            return -jnp.mean(jax.lax.stop_gradient(e - e.mean()) * e)
+        w = jax.nn.softmax(log_w)
+        e_bar = jnp.dot(w, e)
+        return -jnp.sum(w * jax.lax.stop_gradient(e - e_bar) * e)
     return surrogate
 
 
 def build_entropy_grad(energy_fn: Callable) -> Callable:
-    """JIT-compiled ``grad_fn(theta, states) -> grad_theta H``."""
+    """JIT-compiled ``grad_fn(theta, states, log_w=None) -> grad_theta H``."""
     return jax.jit(jax.grad(build_entropy_grad_surrogate(energy_fn), argnums=0))

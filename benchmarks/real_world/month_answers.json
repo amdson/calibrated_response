@@ -1,0 +1,254 @@
+{
+ "dem_house": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections : Democrats 260 seats, 56.3% to 42.1%"
+ },
+ "dem_house_230": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections : Democrats 260 seats, 56.3% to 42.1%"
+ },
+ "dem_house_240": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections : Democrats 260 seats, 56.3% to 42.1%"
+ },
+ "house_popvote_d6": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_House_of_Representatives_elections : Democrats 260 seats, 56.3% to 42.1%"
+ },
+ "dem_senate_49": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections : Democrats 54 plus 2 independents"
+ },
+ "dem_senate_51": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections : Democrats 54 plus 2 independents"
+ },
+ "sen_NC": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_ME": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_OH": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_TX": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_IA": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_AK": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_GA": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_MI": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_NH": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_MN": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections"
+ },
+ "sen_FL": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections : Moody (R) 50.9%"
+ },
+ "sen_NE_osborn": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_Senate_elections : Ricketts (R) 49.8%, Osborn 44.2%"
+ },
+ "gov_GA": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_AZ": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_WI": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_MI": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_NV": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_KS": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_IA": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_OH": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_PA": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_NY": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_ME": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections"
+ },
+ "gov_FL": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_United_States_gubernatorial_elections : Donalds (R) 50.0%"
+ },
+ "fed_cut_dec": {
+  "answer": false,
+  "source": "https://www.advisorperspectives.com/dshort/updates/2026/12/09/feds-interest-rate-decision-december-9-2026 : raised to 4.00-4.25%"
+ },
+ "fed_hike_dec": {
+  "answer": true,
+  "source": "https://www.advisorperspectives.com/dshort/updates/2026/12/09/feds-interest-rate-decision-december-9-2026 : raised to 4.00-4.25%"
+ },
+ "cpi_nov_higher": {
+  "answer": null,
+  "source": "VOID: BLS published no 12-month rate for October 2026 (October 2025 prices were not collected)"
+ },
+ "cpi_oct_higher": {
+  "answer": null,
+  "source": "VOID: BLS published no 12-month rate for October 2026 (October 2025 prices were not collected)"
+ },
+ "unemp_nov_higher": {
+  "answer": false,
+  "source": "https://www.babypips.com/news/headline-us-jobs-report-november-2026-payrolls-fall-6000-fed : payrolls -6,000; unemployment 4.0% after 4.1%"
+ },
+ "payrolls_nov_50k": {
+  "answer": false,
+  "source": "https://www.babypips.com/news/headline-us-jobs-report-november-2026-payrolls-fall-6000-fed : payrolls -6,000; unemployment 4.0% after 4.1%"
+ },
+ "payrolls_nov_negative": {
+  "answer": true,
+  "source": "https://www.babypips.com/news/headline-us-jobs-report-november-2026-payrolls-fall-6000-fed : payrolls -6,000; unemployment 4.0% after 4.1%"
+ },
+ "boe_cut_nov": {
+  "answer": false,
+  "source": "https://www.mta.org.uk/resources/monetary-policy-committee-interest-rate-decision-november-2026/ : raised to 4%"
+ },
+ "gasoline_lower": {
+  "answer": true,
+  "source": "EIA weekly regular: $4.153 on 2 Nov (ycharts), $3.393 on 14 Dec (unitedstatestribune.com)"
+ },
+ "atl_named_storm": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_Atlantic_hurricane_season : last storm Josephine, 21-22 October"
+ },
+ "elnino_dec": {
+  "answer": true,
+  "source": "NOAA CPC discussion of 10 Dec 2026: El Nino Advisory"
+ },
+ "f1_mercedes_abudhabi": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_Abu_Dhabi_Grand_Prix : Verstappen, Red Bull"
+ },
+ "f1_mercedes_vegas": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026_Las_Vegas_Grand_Prix : Verstappen, Red Bull"
+ },
+ "f1_antonelli_champion": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026_Formula_One_World_Championship"
+ },
+ "epl_arsenal_top": {
+  "answer": true,
+  "source": "Standings after matchday 15 (12-13 Dec): Arsenal 34, Manchester City 28 (footballtransfers.com)"
+ },
+ "epl_mancity_top": {
+  "answer": false,
+  "source": "Standings after matchday 15 (12-13 Dec): Arsenal 34, Manchester City 28 (footballtransfers.com)"
+ },
+ "cfp_sec_top": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/2026-27_College_Football_Playoff : (1) Georgia"
+ },
+ "cfp_bigten_top": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/2026-27_College_Football_Playoff : (1) Georgia"
+ },
+ "heisman_qb": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/Heisman_Trophy : Jeremiah Smith, wide receiver"
+ },
+ "hunger_games_100m": {
+  "answer": true,
+  "source": "Box Office Mojo 2026W47: $119.3m"
+ },
+ "hexed_40m": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/Hexed_(2026_film) : $21.1m"
+ },
+ "focker_40m": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/Focker_In-Law : $26.4m"
+ },
+ "cat_in_hat_50m": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/The_Cat_in_the_Hat_(2026_film) : $20m"
+ },
+ "mariah_no1": {
+  "answer": true,
+  "source": "https://www.billboard.com/charts/hot-100/2026-12-12"
+ },
+ "time_poy_single": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/Time_Person_of_the_Year : Dario Amodei"
+ },
+ "starship_launch": {
+  "answer": true,
+  "source": "https://en.wikipedia.org/wiki/List_of_Starship_launches : one launch in the window (13 Nov; the next was 21 Dec)"
+ },
+ "starship_two": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/List_of_Starship_launches : one launch in the window (13 Nov; the next was 21 Dec)"
+ },
+ "ukraine_ceasefire": {
+  "answer": false,
+  "source": "https://www.cbsnews.com/news/russia-ukraine-war-ceasefire-christmas-new-year-holidays/ : only short holiday truces, from 24 Dec"
+ },
+ "netanyahu_pm": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/Prime_Minister_of_Israel : Gadi Eisenkot since 10 Dec 2026"
+ },
+ "us_shutdown": {
+  "answer": null,
+  "source": "VOID: funding expired at midnight on 11 Dec and was signed on 12 Dec; sources differ on whether that counts as a lapse"
+ },
+ "us_strike_iran": {
+  "answer": null,
+  "source": "VOID: https://www.criticalthreats.org/analysis/iran-update-december-4-2026 reports near-daily US strikes on Iranian launch sites since 22 Nov but does not say they were on Iranian soil"
+ },
+ "trump_veto": {
+  "answer": false,
+  "source": "https://en.wikipedia.org/wiki/List_of_United_States_presidential_vetoes : next veto was 16 Dec, one day after the window"
+ },
+ "scotus_vacancy": {
+  "answer": false,
+  "source": "https://abcnews.com/Politics/supreme-court-justices-alito-thomas-expected-retire-year/story?id=132154865 ; no announcement found"
+ }
+}

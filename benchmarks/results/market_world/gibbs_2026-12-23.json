@@ -1,0 +1,102 @@
+[
+ {
+  "n": 300,
+  "seed": 3,
+  "model": "prices only",
+  "marginal": 14.8,
+  "stated": 45.7,
+  "unstated": 54.8,
+  "triple": 117.8,
+  "cross": 17.3
+ },
+ {
+  "n": 300,
+  "seed": 3,
+  "model": "gibbs",
+  "marginal": 4.5,
+  "stated": 28.1,
+  "unstated": 40.7,
+  "triple": 52.0,
+  "cross": 5.8
+ },
+ {
+  "n": 300,
+  "seed": 4,
+  "model": "prices only",
+  "marginal": 10.5,
+  "stated": 40.3,
+  "unstated": 48.6,
+  "triple": 103.4,
+  "cross": 11.9
+ },
+ {
+  "n": 300,
+  "seed": 4,
+  "model": "gibbs",
+  "marginal": 7.8,
+  "stated": 32.6,
+  "unstated": 42.9,
+  "triple": 59.6,
+  "cross": 9.1
+ },
+ {
+  "n": 300,
+  "seed": 5,
+  "model": "prices only",
+  "marginal": 11.3,
+  "stated": 38.5,
+  "unstated": 49.6,
+  "triple": 119.9,
+  "cross": 12.6
+ },
+ {
+  "n": 300,
+  "seed": 5,
+  "model": "gibbs",
+  "marginal": 5.1,
+  "stated": 25.3,
+  "unstated": 37.3,
+  "triple": 46.6,
+  "cross": 6.3
+ },
+ {
+  "n": 300,
+  "seed": 6,
+  "model": "prices only",
+  "marginal": 18.8,
+  "stated": 52.2,
+  "unstated": 58.4,
+  "triple": 114.3,
+  "cross": 18.0
+ },
+ {
+  "n": 300,
+  "seed": 6,
+  "model": "gibbs",
+  "marginal": 7.5,
+  "stated": 23.9,
+  "unstated": 42.7,
+  "triple": 53.7,
+  "cross": 9.0
+ },
+ {
+  "n": 60,
+  "seed": 0,
+  "model": "prices only",
+  "marginal": 16.4,
+  "stated": 40.5,
+  "unstated": 56.8,
+  "triple": 145.2,
+  "cross": 16.9
+ },
+ {
+  "n": 60,
+  "seed": 0,
+  "model": "gibbs",
+  "marginal": 9.8,
+  "stated": 32.8,
+  "unstated": 46.8,
+  "triple": 48.0,
+  "cross": 11.4
+ }
+]

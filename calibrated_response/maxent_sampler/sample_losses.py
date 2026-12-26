@@ -31,6 +31,7 @@ from calibrated_response.models.query import (
     EquationEstimate,
     EstimateUnion,
     ExpectationEstimate,
+    OddsRatioEstimate,
     ProbabilityEstimate,
 )
 from calibrated_response.maxent_sampler.equations import compile_residual
@@ -174,6 +175,34 @@ def _correlation_loss(builder: "DistributionBuilder", est: CorrelationEstimate) 
          est.relation))
 
 
+def _odds_ratio_loss(builder: "DistributionBuilder", est: OddsRatioEstimate) -> None:
+    if est.n:
+        raise ValueError("an odds ratio with an explicit sample size is not supported")
+    if est.proposition_a.variable == est.proposition_b.variable:
+        raise ValueError("odds ratio of a variable with itself")
+    (fa, ha), (fb, hb) = (builder._proposition_events(q) for q in (est.proposition_a, est.proposition_b))
+    pairs = [builder._proposition_events(c) for c in est.conditions]
+    cond = _and_all([s for s, _ in pairs]) if pairs else None
+    hard_c = _and_all([h for _, h in pairs]) if pairs else None
+    sd = float(est.sd) if est.sd is not None else builder.prob_logit_sd
+    tg, w = float(np.log(est.odds_ratio)), 1.0 / (2.0 * sd * sd)
+    if est.relation == "eq":
+        builder.constraints.append(("log_or", fa, fb, tg, w, cond))
+    else:
+        builder.constraints.append(("log_or_ineq", fa, fb, tg, w, est.relation, cond))
+    if builder.robust:
+        builder.warnings.append(f"{est.id}: odds-ratio constraints are not gated in robust mode (no credence)")
+
+    def ev(x):                                 # log scale, like the penalty
+        a, b = ha(x) > 0.5, hb(x) > 0.5
+        c = hard_c(x) > 0.5 if hard_c is not None else np.ones(len(x), bool)
+        n = [np.sum(s & t & c) + 0.5 for s, t in ((a, b), (~a, ~b), (a, ~b), (~a, b))]
+        return float(np.log(n[0]) + np.log(n[1]) - np.log(n[2]) - np.log(n[3]))
+
+    builder._report_rows.append(
+        (est.id, "log " + est.to_query_estimate(), tg, ev, hard_c, None, 1.0, est.relation))
+
+
 def _equation_loss(builder: "DistributionBuilder", est: EquationEstimate) -> None:
     if est.lhs not in builder.var_name_to_idx:
         raise ValueError(f"unknown lhs variable {est.lhs!r}")
@@ -263,5 +292,6 @@ SAMPLE_LOSSES: list[SampleLoss] = [
     SampleLoss(ConditionalProbabilityEstimate, _conditional_probability_loss),
     SampleLoss(ConditionalExpectationEstimate, _conditional_expectation_loss),
     SampleLoss(CorrelationEstimate, _correlation_loss),
+    SampleLoss(OddsRatioEstimate, _odds_ratio_loss),
     SampleLoss(EquationEstimate, _equation_loss),
 ]

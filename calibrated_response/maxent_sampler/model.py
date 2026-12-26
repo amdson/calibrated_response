@@ -481,7 +481,7 @@ class SamplerModel:
         return loss
 
     # ---- optimisation ------------------------------------------------
-    def optimize(self, loss_fn, backend: str = "adam", seed: int = 0,
+    def optimize(self, loss_fn, backend: str = "adam", seed: int = 0, verbose=False, 
                  init=None, **kw):
         """Minimise a stochastic ``loss_fn(params, key)`` with Adam, splitting a
         fresh latent-batch key every step.  ``backend`` is kept for signature
@@ -499,7 +499,7 @@ class SamplerModel:
             raise ValueError(f"backend {backend!r} not supported: sampler losses "
                              "are stochastic (fresh z per step), adam only")
         params = self.init_params(seed=seed) if init is None else init
-        return fit_adam_stochastic(loss_fn, params, seed=seed, **kw)
+        return fit_adam_stochastic(loss_fn, params, seed=seed, verbose=verbose, **kw)
 
     # ==================================================================
     # query / evaluation  (Monte-Carlo estimates on the actual sampler)

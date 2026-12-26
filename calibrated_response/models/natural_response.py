@@ -7,7 +7,7 @@ from calibrated_response.models.query import (
     Proposition, PropositionUnion, EqualityProposition, InequalityProposition,
     Estimate, EstimateUnion, ProbabilityEstimate, ExpectationEstimate,
     ConditionalExpectationEstimate, ConditionalProbabilityEstimate,
-    CorrelationEstimate, EquationEstimate)
+    CorrelationEstimate, EquationEstimate, OddsRatioEstimate)
 
 # One grammar, shared by the pydantic field pattern (what the LLM is told and
 # validated against) and parse_natural_syntax (how it is parsed) so they can
@@ -52,6 +52,12 @@ CORR_PATTERN = (
     r"^\s*Corr\s*\(\s*([^,|]+?)\s*,\s*([^,|]+?)\s*\)\s*" + _REL_OP
     + r"\s*(.+?)" + _SD_TAIL
 )
+# OR(A, B | C) = r [~ w]  — odds ratio of two events.  A bare name means
+# `name = True`, the value may be a fraction (`1/5`), and `~ w` is in log-odds.
+OR_PATTERN = (
+    r"^\s*OR\s*\(\s*([^,|]+?)\s*,\s*([^,|]+?)\s*(?:\|\s*(.+?)\s*)?\)\s*" + _REL_OP
+    + r"\s*(" + _NUM + r")(?:\s*/\s*(" + _NUM + r"))?(?:\s*~\s*(" + _NUM + r"))?\s*$"
+)
 # Structural relation `lhs <op> rhs [~ N(0, sigma)]`, op one of = < <= > >= — a
 # bare-identifier LHS is what separates it from the P()/E[]/Corr() forms (those
 # have a bracket right after the head symbol, so they never match a plain
@@ -63,7 +69,7 @@ NOISE_PATTERN = r"~\s*N\s*\(\s*0\s*,\s*([0-9.eE+\-]+)\s*\)\s*$"
 EQUATION_PATTERN = r"^\s*[A-Za-z_]\w*\s*(?:<=|>=|<|>|=)\s*.+$"
 # What the pydantic field admits: any of the forms.
 EXPRESSION_PATTERN = (
-    f"(?:{PE_PATTERN})|(?:{CORR_PATTERN})|(?:{EQUATION_PATTERN})"
+    f"(?:{PE_PATTERN})|(?:{CORR_PATTERN})|(?:{OR_PATTERN})|(?:{EQUATION_PATTERN})"
 )
 
 # Relational operator -> Estimate.relation (strict/non-strict collapse to the
@@ -80,13 +86,18 @@ class NaturalEstimate(BaseModel):
     expression: str = Field(
         ...,
         pattern=EXPRESSION_PATTERN,
-        description="Format: 'P(A > 10 | B = True) = 0.5' or "
-                    "'E[Cost | Tax = True] = 100.0'. The outer relation may also "
+        description="Format: 'P(A > 10 | B = True) = 0.5', "
+                    "'OR(A = True, B = True) = 4.0 ~ 0.5', or "
+                    "'E[Cost | Tax = True] = 100.0'. Odds ratios 'OR(A, B) = r' "
+                    "(or conditional 'OR(A, B | C) = r'; fractions like '1/4' "
+                    "allowed; 1 = unrelated) are symmetric and decouple link "
+                    "strength from base rates, making them preferred for event "
+                    "links. The outer relation may also "
                     "be a one-sided bound when you are only confident about a "
-                    "ceiling or floor: 'P(A > 10) < 0.2', 'E[Cost] > 100', "
-                    "'Corr(A, B) > 0.3'. Use '<'/'>' for bounds and '=' for a "
-                    "point estimate. You can also state a structural relation "
-                    "linking variables — 'total = 0.4*x + 0.6*y' for an exact "
+                    "ceiling or floor: 'P(A > 10) < 0.2', 'OR(A, B) > 2.0', "
+                    "'E[Cost] > 100', 'Corr(A, B) > 0.3'. Use '<'/'>' for bounds "
+                    "and '=' for a point estimate. You can also state a structural "
+                    "relation linking variables — 'total = 0.4*x + 0.6*y' for an exact "
                     "identity, 'total = 0.4*x + 0.6*y ~ N(0, 5)' with additive "
                     "noise, or a threshold 'hit = ind(total > 100)' — which is "
                     "far better than guessing a correlation when one variable is "
@@ -98,15 +109,16 @@ class NaturalEstimate(BaseModel):
                     "strength terms, each optional, in this order: '~ w' "
                     "states your uncertainty about the number itself "
                     "('E[Cost] = 100 ~ 20' in value units; "
-                    "'P(A > 10) = 0.3 ~ 1.0' in log-odds: ~1.5 weak hunch, "
-                    "~0.5 confident), and '@ n' states the effective sample "
-                    "size it summarizes ('E[Cost] = 100 @ 25' = mean of 25 "
-                    "measurements, 'P(A > 10) = 0.6 @ 5' = a 3-of-5 "
-                    "frequency, 'total = a + b ~ N(0, 5) @ 30' = identity "
-                    "held on 30 cases). Omit both when unsure — repeated "
-                    "estimates of the same quantity also sharpen it "
-                    "automatically.",
+                    "'P(A > 10) = 0.3 ~ 1.0' or 'OR(A, B) = 4 ~ 0.5' in "
+                    "log-odds: ~1.5 weak hunch, ~0.5 confident), and '@ n' "
+                    "states the effective sample size it summarizes "
+                    "('E[Cost] = 100 @ 25' = mean of 25 measurements, "
+                    "'P(A > 10) = 0.6 @ 5' = a 3-of-5 frequency, "
+                    "'total = a + b ~ N(0, 5) @ 30' = identity held on 30 cases). "
+                    "Omit both when unsure — repeated estimates of the same "
+                    "quantity also sharpen it automatically.",
         examples=["E[battery_cost | growth > 40.0] = 125.0",
+                  "OR(rate_cut = True, spy_up = True) = 3.5 ~ 0.5",
                   "P(remaining_slams > 2) < 0.15",
                   "net_worth = tesla_price*musk_shares + spacex_stake"]
     )
@@ -199,6 +211,12 @@ def _parse_proposition(prop_str: str) -> PropositionUnion:
             is_lower_bound=(not operator in ["<", "<="])
         )
 
+def _parse_event(text: str) -> PropositionUnion:
+    """A proposition, where a bare name is short for `name = True`."""
+    text = text.strip()
+    return _parse_proposition(text if re.search(r"[<>=]", text) else f"{text} = True")
+
+
 def parse_natural_syntax(expression: str) -> EstimateUnion:
     """
     Converts a natural language math string into the complex EstimateUnion structure.
@@ -215,6 +233,19 @@ def parse_natural_syntax(expression: str) -> EstimateUnion:
             relation=_OP_TO_RELATION[op],
             sd=float(sd_str) if sd_str else None,
             n=float(n_str) if n_str else None,
+        )
+
+    odds = re.match(OR_PATTERN, expression)
+    if odds:
+        a, b, given, op, value_str, over, sd_str = odds.groups()
+        return OddsRatioEstimate(
+            id=f"OR_{a[:12]}_{b[:12]}",
+            proposition_a=_parse_event(a),
+            proposition_b=_parse_event(b),
+            conditions=[_parse_event(c) for c in given.split(",")] if given else [],
+            odds_ratio=float(value_str) / float(over or 1),
+            relation=_OP_TO_RELATION[op],
+            sd=float(sd_str) if sd_str else None,
         )
 
     match = re.match(PE_PATTERN, expression)
